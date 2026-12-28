@@ -1,0 +1,2295 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={One Random Pairing Meets Every Volume Bound at Once When No Direction Illuminates Three of Eight Boundary Points},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\usepackage{tikz}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\card}{\#}
+
+\title[Pair overlaps and random illumination]{One Random Pairing Meets Every Volume Bound at Once When No Direction Illuminates Three of Eight Boundary Points}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52A20; Secondary 52C17, 05C70, 60D05}
+\keywords{illumination of convex bodies, intersections of translates, random matching, matching polytope, antipodal points, stability, volume inequality}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25725111}{December 28, 2026, 18:25 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/KWRDJ.KHLNT}{mathpreprints.org/KWRDJ.KHLNT}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $K$ be a convex body in $\mathbb{R}^d$ and let $S$ be a set of at most eight boundary points of $K$ such that no direction illuminates three of them. We prove that there is one random pairing of $S$ that satisfies all volume bounds for illumination at once: any two points are paired with probability exactly equal to the volume of the intersection of the two corresponding translates of $K$, divided by the volume of $K$, paired points are always illuminated by a common direction, and for every subset $Y$ of $S$ the expected number of pairs and single points that meet $Y$ is at most the volume of $K+Y$ divided by the volume of $K$. The main step is an inequality for these overlaps: on every odd number $n\le7$ of the points, the sum of all pair overlaps is at most $(n-1)/2$, and it is strictly smaller for $n\ge3$ if the points are extreme points of $K$. For three distinct translates of $K$ we prove a sharp form: if no translate of the three centers lies in the interior of $K$, then the three pair overlaps and the common overlap add up to at most one. We determine all equality cases and prove stability. The random pairing exists for every probability measure on the interior of $K$ in place of normalized volume. In finite products of such families, every set of target points can be illuminated by at most as many directions as its volume ratio, and for extreme points equality holds exactly when no direction illuminates two of the targets.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/KWRDJ.KHLNT}{mathpreprints.org/KWRDJ.KHLNT} and \href{https://github.com/david44hello/paper_pair_overlaps_random_illumination/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-28, 18:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25725111}{doi:10.5281/zenodo.25725111} (latest \href{https://doi.org/10.5281/zenodo.25725110}{25725110}) \textperiodcentered{} \href{https://github.com/david44hello/paper_pair_overlaps_random_illumination/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_pair_overlaps_random_illumination/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+Let $K$ be a convex body in $\R^d$, $d\ge1$, that is, a compact convex set
+with nonempty interior. A nonzero vector $u$ \emph{illuminates} a boundary
+point $x\in\partial K$ when $x+su\in\intr K$ for some $s>0$. We also call $u$ a
+\emph{light} and say that it \emph{serves} $x$. Hadwiger \cite{Ha} asked in 1957 whether
+$2^d$ lights always suffice for the whole boundary. For a finite set $Y\subseteq\partial K$
+one can compare the least number of lights serving $Y$ with the volume ratio
+\[
+ V_K(Y)=\frac{|K+Y|}{|K|},\qquad K+Y=\bigcup_{y\in Y}(K+y),
+\]
+which is at most $2^d$. Here $|\cdot|$ denotes volume, and $V_K(\varnothing)=0$.
+In \cite{M} we proved that this ratio is an upper bound for the number of lights whenever
+no light serves three points of $Y$.
+
+Suppose from now on that $S\subseteq\partial K$ is a set such that no light serves three
+distinct points of $S$. Then $S$ is finite, since the boundary has a
+finite cover by relatively open sets each served by one light. A light serves one or two points
+of $S$, so a way to illuminate $S$ is a pairing: a matching on $S$, in which each matched pair
+and each unmatched point gets a light of its own. We also call the points of $S$ \emph{targets} or \emph{labels}. A pairing that is good for $S$ can be bad for a
+subset $Y$. We ask for one \emph{random} pairing that is good for all subsets at the same time.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.1,line join=round]
+\begin{scope}
+\coordinate (A) at (0,0); \coordinate (B) at (1,0); \coordinate (C) at (0.5,0.866);
+\draw[semithick] (A)--(B)--(C)--cycle;
+\fill[blue!65!black] (0.5,0) circle (1.1pt) node[below=2pt] {$x_1$};
+\fill[orange!90!black] (0.75,0.433) circle (1.1pt) node[right=2pt] {$x_2$};
+\fill[green!45!black] (0.25,0.433) circle (1.1pt) node[left=2pt] {$x_3$};
+\node at (0.5,0.33) {$K$};
+\end{scope}
+\begin{scope}[shift={(2.1,-0.35)},scale=1]
+\fill[black!18] (0.75,0.433)--(1.25,0.433)--(1,0.866)--cycle;
+\draw[semithick,blue!65!black] (0.5,0)--(1.5,0)--(1,0.866)--cycle;
+\draw[semithick,orange!90!black] (0.75,0.433)--(1.75,0.433)--(1.25,1.299)--cycle;
+\draw[semithick,green!45!black] (0.25,0.433)--(1.25,0.433)--(0.75,1.299)--cycle;
+\node[blue!65!black] at (1,0.17) {$K+x_1$};
+\node[orange!90!black,anchor=west] at (1.56,0.8) {$K+x_2$};
+\node[green!45!black,anchor=east] at (0.44,0.8) {$K+x_3$};
+\end{scope}
+\end{tikzpicture}
+\caption{Equality in Theorem~\ref{H-triple}. The centers are the edge midpoints of a triangle $K$. Any two of the
+three translates meet in the same shaded triangle, which has one quarter of the area of $K$. So the three pair
+overlaps and the common overlap add up to exactly one.}
+\label{fig:triangle}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.55\textwidth}cl@{}}
+\toprule
+Sets $S\subseteq\partial K$ such that no light serves three points & strict version & proof\\
+\midrule
+at most eight points & yes & Theorem~\ref{J-main}(1)\\
+any number of points, at most one short pair & yes & Theorem~\ref{J-main}(2)\\
+any number of points, $K$ centrally symmetric & yes & Theorem~\ref{H-match}\\
+at most twenty points, $3(i-j)\notin\intr K-\intr K$ for all pairs in marked triples & not claimed & Theorem~\ref{J-main}(3)\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{Sets for which a random matching with the pair overlaps as probabilities exists, so that
+\eqref{goal} holds for all subsets at once. The strict version is that of Theorem~\ref{eight}(2) and concerns
+extreme points. Short pairs and marked triples are defined before Theorem~\ref{J-main}.}
+\label{tab:known}
+\end{table}
+
+\subsection*{One random pairing}
+Call two points of $S$ \emph{compatible} if some light serves both. For distinct $i,j\in S$ let
+\[
+ w_{ij}=\frac{|(K+i)\cap(K+j)|}{|K|},\qquad
+ w(T)=\sum_{\{i,j\}\subseteq T}w_{ij}\quad(T\subseteq S)
+\]
+be the normalized \emph{pair overlap} and the sum of the pair overlaps in $T$. Two points are
+compatible exactly when $w_{ij}>0$. Otherwise they are \emph{antipodal}, which means that they lie on distinct parallel
+supporting hyperplanes of $K$ (Section~\ref{sec:criterion}). For a random matching on $S$ let $N(Y)$ be the number
+of its classes, that is, matched pairs and unmatched points, that meet $Y$.
+
+\begin{theorem}\label{eight}
+Let $S\subseteq\partial K$ have at most eight points, and suppose that no light serves three of them.
+\begin{enumerate}
+\item There is a random matching on $S$ in which every pair $\{i,j\}$ is matched with
+probability exactly $w_{ij}$. Matched points almost surely share a light, and
+\begin{equation}\label{goal}
+ \E N(Y)\le V_K(Y)\qquad\text{for every }Y\subseteq S.
+\end{equation}
+\item If all points of $S$ are extreme points of $K$, there is also a random matching in which
+every compatible pair is matched with probability strictly larger than $w_{ij}$ and every other
+pair with probability zero. For this matching the inequality in \eqref{goal} is strict for every $Y$
+that contains a compatible pair.
+\end{enumerate}
+\end{theorem}
+
+The overlaps are the natural probabilities here. If a random matching pairs $i$ and $j$ with
+probability $w_{ij}$, then $\E N(Y)=\#Y-w(Y)$, and this is at most $V_K(Y)$ by the first two terms of
+inclusion and exclusion. For each point the overlaps with all other points sum to at most one (Section~\ref{sec:criterion}). So by a theorem of Edmonds \cite{E} such a matching exists exactly
+when $w(T)\le(\#T-1)/2$ for every subset $T$ of odd size. This is the main point.
+
+Call a pair $i,j$ \emph{short} if $2(i-j)\in\intr K-\intr K$, and call a triple of points of $S$
+\emph{marked} if the interiors of its three translates of $K$ have a common point. Marked triples do occur, because
+the hypothesis on lights concerns the translates of $-K$.
+
+\begin{theorem}\label{J-main}
+Suppose that no light serves three points of $S\subseteq\partial K$. For $T\subseteq S$ of size $n$, where $n$ is odd or part~(2) allows it to be even, we have
+\begin{equation}\label{J-odd}
+ w(T)\le (n-1)/2
+\end{equation}
+under any one of the following conditions.
+\begin{enumerate}
+\item $n\le7$. In this case the bound is strict for $n\ge3$ when every member of $T$ is an
+extreme point of $K$.
+\item $T$ contains at most one short pair. Here $n\ge4$ may also be even, and the bound is strict for $n\ge3$
+when every member of $T$ is an extreme point of $K$.
+\item Either $n\le19$ or no point belongs to ten sets $\intr K+i$
+with $i\in T$. In addition, there is a member $z$ of $T$ on no
+short pair in $T$ such that every marked triple in $T$ avoiding
+$z$ satisfies $3(i-j)\notin\intr K-\intr K$ for all its pairs.
+\end{enumerate}
+\end{theorem}
+
+We call the condition $3(i-j)\notin\intr K-\intr K$ in part~(3) the \emph{displacement condition}. Extremality is needed for strictness. For the two endpoints and the midpoint of an edge of a square, the two
+overlaps with the midpoint sum to one. Table~\ref{tab:known} lists the main cases in which this paper provides
+the random matching of Theorem~\ref{eight}(1). We do not know whether \eqref{J-odd} holds for all odd
+sets without a jointly illuminated triple.
+
+\subsection*{Three translates}
+For three points there is a sharp inequality with an extra term. It does not
+require that the three points lie on the boundary of $K$, or even in $K$. For $X=\{x_1,x_2,x_3\}\subset\R^d$ write
+$w_{12},w_{13},w_{23}$ for the pair overlaps as above, and
+\[
+ a=\frac{|(K+x_1)\cap(K+x_2)\cap(K+x_3)|}{|K|}.
+\]
+
+\begin{theorem}\label{H-triple}
+If the three points are distinct and no translate of $X$ is
+contained in $\intr K$, then
+\begin{equation}\label{H-sharp}
+ w_{12}+w_{13}+w_{23}+a\le1.
+\end{equation}
+For noncollinear $X$ the sum of the three pair terms alone is
+strictly below one. Equality in \eqref{H-sharp} holds precisely
+in the following cases, allowing an invertible affine change of
+coordinates and a common translation of the points relative to $K$.
+\begin{enumerate}
+\item For noncollinear $X$, $K=\Delta\times D$ for a triangle
+$\Delta$, and $X$ consists of its three edge midpoints at a
+common $D$-coordinate.
+\item For collinear $X$, $K=[0,1]\times D$ and
+$X=\{0,\alpha,1\}\times\{z\}$ with $0<\alpha<1$ and $z\in D$.
+\end{enumerate}
+Here $D$ is a convex body in the remaining coordinates, possibly
+a singleton in dimension zero.
+\end{theorem}
+
+Figure~\ref{fig:triangle} shows the equality case for a triangle. The pair volumes are unchanged on replacing $X$ by $-X$.
+The common intersection for $-X$ has zero volume by hypothesis.
+Thus \eqref{H-sharp} is equivalent to each of
+\[
+ V_K(X)\ge2+2a,\qquad V_K(-X)\ge2+a.
+\]
+Theorem~\ref{H-stability} below shows that the noncollinear equality case is stable: if $a>0$ and the
+slack in \eqref{H-sharp} is at most $\epsilon a$ with $0\le\epsilon\le1$, then the relative volume of the symmetric difference
+between $K$ and a suitable product $\Delta\times B$ is at most $\epsilon+\epsilon^2/4$, after an affine change of coordinates. The linear
+order in $\epsilon$ is sharp.
+
+\subsection*{Every probability measure in place of volume}
+Let $\mu$ be a Borel probability measure with $\mu(\intr K)=1$. It may have atoms.
+Write $\mu_x$ for the translate of $\mu$ by $x$, that is, the law of $t+x$ for $t$ of law $\mu$.
+Relative to any finite measure $\nu$ dominating the translates in question in the sense of absolute
+continuity, put $f_x=d\mu_x/d\nu$ and
+\[
+ V_\mu(Y)=\int\max_{x\in Y} f_x\,d\nu,\qquad
+ w_\mu(x,y)=\int\min(f_x,f_y)\,d\nu .
+\]
+The first integral is the least mass of a measure that dominates every $\mu_x$, $x\in Y$, and the second is
+the greatest mass of a measure dominated by both $\mu_x$ and $\mu_y$, using the order on measures. Indeed the
+pointwise extrema give feasible measures, and comparison with any
+competitor follows by including that measure in the dominating sum.
+The integrals do not depend on $\nu$, as is seen
+by passing to the sum of any two reference measures. We put $V_\mu(\varnothing)=0$. For normalized volume on $K$
+they are $V_K(Y)$ and $w_{xy}$.
+
+\begin{theorem}\label{L-matching}
+Suppose that no light serves three points of $S\subseteq\partial K$, and let $\mu(\intr K)=1$. If $\#S\le8$ or $S$ contains at most one
+short pair, there is a random matching of $S$ with edge probabilities
+$w_\mu(x,y)$. Its classes almost surely admit common lights.
+The expected number of classes meeting $Y$ is at most $V_\mu(Y)$
+simultaneously for all $Y\subseteq S$.
+\end{theorem}
+
+\subsection*{Products}
+A point of a product $B=\prod_iK_i$ whose coordinates are boundary points is a boundary point of $B$, and a light serves it exactly when its
+components serve the coordinates. In such products three points can share a light, although no three do in any factor.
+Write $m_B(Y)$ for the least number of lights that serve $Y$, with $m_B(\varnothing)=0$.
+
+\begin{corollary}\label{eightproduct}
+Let $B$ be a nonempty finite product of convex bodies $K_i$, and let $S_i\subseteq\partial K_i$ have at most eight points,
+no three of which share a light in $K_i$. Then
+\[
+ m_B(Y)\le V_B(Y)\qquad\text{for every }Y\subseteq\prod\nolimits_iS_i.
+\]
+If each $S_i$ consists of extreme points of $K_i$, then equality holds exactly for pairwise antipodal sets $Y$.
+\end{corollary}
+
+For general measures the matching classes behave differently in products. The next theorem says exactly when
+the random matchings of Theorem~\ref{L-matching} can be combined. For a factor $K_i$ with a set $S_i$ and a measure $\mu^{(i)}$, the \emph{translate densities} are the
+densities of the translates $\mu^{(i)}_x$, $x\in S_i$, relative to their sum. We say that the positive translate densities \emph{agree} at a point if all
+nonzero values at that point are equal.
+
+\begin{theorem}\label{L-tensor}
+Consider a nonempty finite product of convex bodies $K_i$, nonempty sets $S_i\subseteq\partial K_i$
+and probability measures $\mu^{(i)}$ as in Theorem~\ref{L-matching}. Make tuples of the
+matching classes in the factors. There is a joint law of the matchings,
+with the specified edge probabilities in each factor, such that
+\[
+ \E N(Y)\le V_{\otimes_i\mu^{(i)}}(Y)
+\]
+for every subset $Y$ of $\prod_iS_i$, where
+$N(Y)$ counts class tuples meeting $Y$, if and only if in all but at
+most one factor the positive translate densities agree at almost every
+point with respect to the sum of the translates in that factor.
+In this case independent matchings suffice, and the same upper
+bound holds for the minimum number of lights.
+\end{theorem}
+
+Uniform measures
+on finite sets or on measurable sets of positive finite volume satisfy
+the density condition. The condition is necessary for class tuples with the indicated marginal
+probabilities. We do not claim that it is necessary for a bound on the number of lights itself:
+the three points in the counterexample of Section~\ref{sec:products} are served by a single light.
+
+\subsection*{The proofs}
+Theorem~\ref{H-triple} is proved in Section~\ref{sec:triple}. In planar sections we count vertices, edges and faces of a
+lattice triangulation, and we bound the area of the set of translates of the oppositely oriented triangle by a determinant estimate and
+a sum inequality on the torus. Section~\ref{sec:criterion} turns
+\eqref{J-odd} into random matchings, first in one body and then in products.
+For Theorem~\ref{J-main} we choose a point $t$ of the interior of $K$ at random and draw an arrow from $i$ to $j$ when
+$t+j-i$ is again an interior point. Then \eqref{J-odd} says that the expected number of points of $T$ without an outgoing arrow is at least one.
+Such points can be absent for some $t$, and we compensate by transferring weight between $t$ and its translates along the arrows. Section~\ref{sec:steps}
+sets this up, and Section~\ref{sec:short} carries it out for at most one short pair.
+Section~\ref{sec:measures} passes from finite sets to measures, and Section~\ref{sec:products} proves Theorem~\ref{L-tensor}.
+The longer case distinctions are in the appendices: stability in Appendix~\ref{sec:stability}, the rules for the transfers in
+Appendix~\ref{sec:transfers}, the case $n\le7$ in Appendix~\ref{sec:seven}, part~3 of Theorem~\ref{J-main} in
+Appendix~\ref{sec:large}, strictness for extreme points in Appendix~\ref{sec:strict}, and the check that the transfers work for finite
+sets in Appendix~\ref{sec:finitecheck}.
+
+\subsection*{Earlier work}
+Schejter \cite[Lemma 3]{S} proved $V_K(X)>2$ for noncollinear
+$X$ under the hypothesis of Theorem~\ref{H-triple}. We use his planar lattice argument
+and bound the contribution of the opposite orientation of the
+triangle by a further comparison on the torus. This gives the extra term $2a$, the equality cases and stability. The torus comparison is
+an inequality of Macbeath \cite{Mac}, a case of Kneser's inequality \cite{Kn}, which we use in the form recalled by Tao \cite{Tao}.
+The inequality $m_K(S)\le V_K(S)$ for one set without a jointly illuminated triple is \cite[Theorem 1.1]{M}. There the
+random choices depend on the set. Here one random matching serves all subsets, and this is what makes products accessible.
+The matching criterion rests on Edmonds' theorem \cite[Theorem (P)]{E}, and we include a proof. The integration argument for products is
+that of \cite[Theorem 6.2]{B}, where it is used for products of ellipsoids.
+
+\section{Three translates}\label{sec:triple}
+
+We prove Theorem~\ref{H-triple}. In this section $X=\{x_1,x_2,x_3\}$, and
+$w_{ij}$, $a$ are as in the introduction.
+
+\subsection{Planar sections and the common intersection}
+
+First consider the noncollinear case of Theorem~\ref{H-triple}.
+If a pair has zero overlap, the intersections with the remaining
+translate have disjoint interiors. A functional uniquely maximized at
+the remaining center among the three gives a cap of this translate
+missed by both others. Thus the sum is strictly below one.
+Suppose now that every pair can be translated into $\intr K$.
+This is equivalent to positive pair overlaps. Set
+$X=\{0,p,q\}$ in affine coordinates, with $p,q$ the first two
+unit vectors. Write $T=\conv X$. Fix the remaining coordinates,
+let $U$ be the open planar slice of $\intr K$, and put
+\[
+ C=U\cap(U+p)\cap(U+q).
+\]
+Members $b$ of $C$ are precisely the points with $b-T\subset U$.
+Areas in the plane use the coordinates $p,q$.
+
+\begin{lemma}\label{H-area}
+In each slice $|C|\le1/2$.
+\end{lemma}
+\begin{proof}
+Choose affine functions $f_i$ nonnegative on $K$, strictly positive
+in $\intr K$, with $\sum_i f_i=1$ identically and
+$s=\sum_i f_i(x_i)\le0$. To obtain them, separate the diagonal
+subspace in $(\R^d)^3$ from $\prod_i(\intr K-x_i)$.
+The separating linear forms on the factors sum to zero, and we
+can orient them so their sum on the product is nonnegative.
+None is zero, since any two factors intersect in an open set.
+Subtract from each form its minimum over $K$, and divide by the
+constant sum of the resulting functions, positive at an interior
+point. The sum of the original minima is at least the sum of
+the forms evaluated at their respective $x_i$, so $s\le0$.
+
+Write $L_i$ for the linear part of $f_i$, put $r=1-s\ge1$ and
+define a matrix with columns $b^j$ by
+\[
+ b_i^j=\frac{f_i(x_j)-f_i(x_i)}{r}.
+\]
+They sum to one within each column, with zero diagonal. Fix $i$,
+and take a displacement $v$ putting both other points in $\intr K$.
+Then $f_j(x_j)+L_j(v)>0$ for both $j\ne i$. Summing over all
+three gives $s\le0$, so $f_i(x_i)+L_i(v)<0$ while
+$f_i(x_j)+L_i(v)>0$ for $j\ne i$. Thus all off-diagonal entries
+are positive.
+
+Write the columns as $(0,u,1-u)$, $(1-v,0,v)$ and $(w,1-w,0)$,
+with $0<u,v,w<1$. The determinant is
+\[
+ D_0=uvw+(1-u)(1-v)(1-w)>0.
+\]
+Let $M_i=\max_j b_i^j$. At $y\in C$, restoring its fixed transverse
+coordinates, put
+\[
+ z_i(y)=\frac{f_i(y)+f_i(0)-f_i(x_i)}r.
+\]
+Then $r(z_i(y)-b_i^j)=f_i(y-x_j)>0$.
+Consequently $z_i(y)>M_i$ and $\sum_i z_i=1+1/r\le2$.
+The Jacobian of the first two $z$-coordinates in the plane has
+absolute value $D_0$, since the images of the unit displacements
+are the differences of the second and third columns from the first.
+For nonempty $C$ we get, writing $L=2-\sum_i M_i>0$,
+\begin{equation}\label{H-slack}
+ |C|\le \frac{(1+1/r-\sum_i M_i)^2}{2D_0}
+       \le\frac{L^2}{2D_0}.
+\end{equation}
+Now
+\[
+ 2L=1-|u+v-1|-|v+w-1|-|w+u-1|.
+\]
+The three absolute values sum to at least $|2u-1|$, and likewise
+for $v,w$. Thus $u,1-u,v,1-v$ are all at least $L$.
+It follows that $D_0\ge L^2$, as required.
+\end{proof}
+
+Write $\mu(E)$ for the area of the image of a bounded planar
+set $E$ in $\R^2/\Z^2$, with torus area one.
+\begin{lemma}\label{H-torus}
+If $C$ is nonempty then $\mu(C)=|C|$ and
+$\mu(U)\ge |C|+1/2$.
+\end{lemma}
+\begin{proof}
+Suppose $b,b'\in C$ differ by a nonzero lattice vector. By
+exchanging them and permuting the triangle vertices we may write
+$b'-b=-mp-nq$ with $m,n$ nonnegative integers, not both zero.
+Indeed the difference is an integer combination of the vertices
+with coefficient sum zero. Orient it to have just one positive
+coefficient and take that vertex as origin. This shifts both
+points $b,b'$ equally when rewriting $b-T,b'-T$, and the new
+edge basis spans the same lattice.
+
+Put $\tau=1/\max(m,n)$. Then
+\[
+ b-p-q\in b+\tau(b'-b)-T\subset U,
+\]
+since $1-\tau m,1-\tau n$ are nonnegative and sum to at most one.
+Together with $b-p,b-q$ this gives a translate of $T$ in $U$,
+impossible. The projection of $C$ is thus injective.
+
+By convexity $C-T\subseteq U$. The torus sum inequality of
+Macbeath \cite{Mac}, a case of Kneser's inequality \cite{Kn} recalled in \cite[(1)]{Tao},
+gives $\mu(U)\ge\min(1,\mu(C)+\mu(-T))$ by exhausting the open
+set $C$ from within by compact sets. Since $\mu(-T)=1/2$,
+Lemma~\ref{H-area} gives the conclusion.
+
+For completeness the sum inequality here follows by sampling
+cyclic subgroups of prime order $N$ with generator
+$(1,\lfloor\sqrt N\rfloor)/N$. Their uniform measures converge
+to torus area. Indeed, for each fixed nonzero integer pair $(h,k)$
+the corresponding character has average zero for all sufficiently
+large $N$, since $0<|h+k\lfloor\sqrt N\rfloor|<N$. Approximate
+continuous functions by trigonometric polynomials. The projected
+sets $C,-T,U$ have null boundaries by convexity before projection
+and boundedness, so their proportions converge. Within the subgroup
+the first two sampled sets add into the third, and they are
+nonempty for large $N$. Divide the Cauchy--Davenport bound
+$\#(A+B)\ge\min(N,\#A+\#B-1)$ by $N$ and pass to the limit.
+
+To recall that finite bound, if $\#A+\#B>N$ use intersection with
+each translate of $-B$. Otherwise if $A+B$ lay in a set $D$ of
+size $\#A+\#B-2$, the polynomial
+$\prod_{d\in D}(x+y-d)$ over the prime field would vanish on
+$A\times B$. Its coefficient at $x^{\#A-1}y^{\#B-1}$ would
+therefore vanish. Indeed apply the leading-coefficient functionals
+of Lagrange interpolation on $A$ and $B$ to the two variables.
+Every other monomial has too small a degree in at least one
+variable. But the indicated coefficient is a binomial coefficient
+of order less than $N$, nonzero in that field.
+\end{proof}
+
+
+\subsection{The lattice count and all equality cases}
+
+\begin{proof}[Proof of Theorem~\ref{H-triple}]
+Continue in the planar slices. Following \cite[Lemma 3]{S}, use
+the triangulation of a lattice offset with edges in directions
+$p,q,p-q$. Retain the vertices in $U$ and all edges and triangular
+faces with their vertices retained. Write $v,e,f$ for their counts.
+Every simple cycle encloses only retained triangular faces by
+convexity, so this complex has no holes. Euler's formula gives
+$v-e+f\ge1$ when $v>0$. No translate of $T$ occurs. The faces are
+the oppositely oriented triangles $b-T$ with $b$ in the offset
+and in $C$.
+
+Integrate over a unit square of offsets. The vertex count gives
+$|U|$, the edge count gives the sum $P$ of the three pairwise
+intersection areas of $U,U+p,U+q$, and the face count gives
+$|C|$. Thus
+\[
+ |U|-P-|C|\ge\mu(U)-2|C|\ge0.
+\]
+The last inequality follows from Lemmas~\ref{H-area} and \ref{H-torus}
+if $C$ is nonempty and is immediate otherwise. Also $|U|-P>0$
+whenever $U$ is nonempty. Integrate over the transverse coordinates,
+using the null boundary of each body, to get \eqref{H-sharp} and
+strictness for the pair sum.
+
+Equality requires $C\ne\varnothing$ and $|C|=1/2$ for almost every
+nonempty open slice. By \eqref{H-slack}, $r=1$ and $D_0=L^2$.
+Since $0<w<1$, both $uv$ and $(1-u)(1-v)$ equal $L^2$.
+All four factors are at least $L>0$, hence $u=v=L=1/2$ and then
+$w=1/2$. In each such slice the closure of the $z$-image of $C$
+is the full triangle
+\[
+ (1/2,1/2,1/2)+\tfrac12\Delta,\qquad
+ \Delta=\{\xi\in\R^3:\xi_i\ge0,\ \sum_i\xi_i=1\},
+\]
+by containment and equality of areas. Since $f(y-x_j)=z(y)-b^j$
+in vector notation, the image under $f$ of the closed slice
+of $K$ contains each $\tfrac12 e_j+\tfrac12\Delta$.
+By convexity and $f(K)\subseteq\Delta$ it equals $\Delta$.
+The map given by $f$ together with the transverse coordinates
+is an affine isomorphism, since its planar determinant is nonzero.
+The good slices are dense in the transverse projection of $K$,
+as the open projection is dense there. Closedness gives the
+claimed product. The differences of the translation vectors
+in these coordinates are the differences of the $b^j$ in the
+triangle factor and zero in the other. Conversely, three edge
+midpoints have no translate inside the open triangle because
+each coordinate has minimum zero. The pair and triple intersection
+ratios are all $1/4$, by subtracting coordinatewise maxima in the
+plane of coordinate sum two. A common complementary coordinate
+preserves these ratios.
+
+Finally, for collinear points use coordinates in which they
+have first coordinates $0,\alpha,1$, with $0<\alpha<1$, and
+common remaining coordinates. Every open chord parallel to the
+first axis has length $l\le1$, or all three points would fit.
+The extreme pair has zero overlap, and on each such chord the
+remaining two overlap lengths sum to
+\[
+ (l-\alpha)_++(l-1+\alpha)_+\le l,
+\]
+strictly for $0<l<1$. Thus equality holds precisely for length
+one almost everywhere on the open projection. The lower and
+upper endpoints are respectively finite convex and concave
+functions there and hence continuous. Their difference must
+then be one throughout, so the lower endpoint is affine.
+Subtract it by a shear and translation and take the closure
+of the interior to obtain $[0,1]\times D$. The converse follows
+from the same length computation.
+\end{proof}
+
+\subsection{Stability}
+The equality case for noncollinear centers is stable, with a linear estimate.
+
+\begin{theorem}\label{H-stability}
+In Theorem~\ref{H-triple} assume $a>0$ and
+$1-\sum_{i<j}w_{ij}\le(1+\epsilon)a$, where $0\le\epsilon\le1$.
+There is an affine isomorphism $\Phi$ and a convex body $B$ in
+dimension $d-2$, allowing a singleton in dimension zero, such that
+for the probability triangle $\Delta$,
+\[
+ \frac{|\Phi(K)\mathbin{\triangle}(\Delta\times B)|}{|\Phi(K)|}
+ \le (4\epsilon+\epsilon^2)a\le\epsilon+\epsilon^2/4,
+\]
+where $\mathbin{\triangle}$ denotes symmetric difference.
+After a common translation the images of the centers have identical
+transverse coordinates and each of their first three barycentric
+coordinates differs by at most $\epsilon/2$ from the corresponding
+entry of the respective edge midpoint.
+\end{theorem}
+
+The proof is in Appendix~\ref{sec:stability}. We also show there that the linear order in $\epsilon$ cannot be improved,
+and we give a sharp stability estimate for collinear centers.
+
+\section{From overlaps to random matchings}\label{sec:criterion}
+
+Keep the hypothesis that no light serves three points of $S\subseteq\partial K$.
+Write $m_K(Y)$ for the least number of directions
+illuminating the set $Y$, with the empty set costing zero.
+Join two points of $S$ by an edge when they admit a common
+light, that is, when they are compatible. This is equivalent to $w_{ij}>0$. Indeed a common small step is equivalent
+to intersection of their open translates of $-K$, and the pair
+overlap volume is unchanged upon reflection of the body.
+Incompatible pairs are antipodal: they lie
+on opposite parallel supports by separation.
+
+Partition $S$ at random into classes each admitting a common
+light. For $Y\subseteq S$ count the classes meeting $Y$ by $N(Y)$.
+We seek one law of the partition such that
+\begin{equation}\label{H-random}
+ \E N(Y)\le V_K(Y)\quad\text{for every }Y\subseteq S.
+\end{equation}
+Recall that a triple is marked if its three translates of $K$ have
+common interior. The lighting hypothesis instead concerns
+translates of $-K$.
+
+\begin{theorem}\label{H-match}
+Under the lighting hypothesis, \eqref{H-random} is possible exactly
+when every odd subset $T\subseteq S$ satisfies
+\begin{equation}\label{H-odd}
+ \sum_{\{i,j\}\subseteq T} w_{ij}\le(\#T-1)/2 .
+\end{equation}
+It suffices to test odd sets $T$ of size at least five that contain
+a marked triple and for which the graph induced on $T$ is
+two-connected and has a perfect matching after any vertex deletion. If the
+points of $S$ are extreme points of $K$ and all these reduced tests are strict,
+one can achieve strict inequality in \eqref{H-random} on every
+subset containing a compatible pair.
+\end{theorem}
+
+The proof gives a random matching with edge probabilities $w_{ij}$ whenever \eqref{H-odd} holds, and one with larger probabilities on
+all compatible pairs if the points are extreme and the tests are strict. In particular no tests are needed for a centrally symmetric body,
+since a common interior point of three translates would give a
+common light after centering the body and negating the point.
+The same holds if every marked triple lies in a maximal two-connected
+subgraph of at most four vertices. Theorem~\ref{J-main} verifies the tests in further cases.
+
+\begin{corollary}\label{H-product}
+Let $B=\prod_iK_i$ be a nonempty finite product of convex bodies. For each factor let $S_i\subseteq\partial K_i$ be a set no three points
+of which share a light, and suppose that it satisfies the tests of Theorem~\ref{H-match}. For any $Y\subseteq\prod_iS_i$ we have
+$m_B(Y)\le V_B(Y)$. If the projections of $Y$ to the factors consist of extreme
+points and pass all reduced tests strictly, equality holds exactly
+for pairwise antipodal sets $Y$.
+\end{corollary}
+
+\subsection*{Proofs}
+
+We give the matching argument to specify which geometric inequalities
+are needed. Write $w(T)$ for the sum in \eqref{H-odd}. We use
+Edmonds' characterization of the matching polytope \cite[Theorem (P)]{E}.
+Here is a proof for convenience.
+
+\begin{lemma}\label{H-edmonds}
+Nonnegative weights on the edges of a finite simple graph are the
+edge probabilities of a random matching if and only if the weighted
+degrees are at most one and \eqref{H-odd} holds for every odd vertex set.
+\end{lemma}
+\begin{proof}
+Necessity is immediate. Take two disjoint copies of the weighted
+graph, joining each vertex to its twin by an edge of weight one
+minus the original weighted degree. All degrees are now one in
+weight. Every odd cut has weight at least one. Indeed if one shore
+uses $A$ and $B$ in the two copies, their symmetric difference $C$
+is odd. The two original cuts together have weight at least the
+original cut of $C$, by checking each edge. Adding the twin edges
+crossing the cut gives at least $\#C-2w(C)\ge1$.
+
+On an even-order loopless multigraph we show that nonnegative
+weights with degree sums one and odd cuts of weight at least one
+are mixtures of perfect matchings. Induct on the number of vertices.
+The empty graph is immediate. It suffices to treat extreme points
+of this bounded polytope. If a tight odd cut has both shores of
+size at least three, contract each shore separately, discarding
+loops and retaining the identities of crossing edges. The contracted
+vertex has degree sum one and odd cuts lift to odd cuts, since
+the contracted shore is odd. By induction both smaller instances
+are mixtures of perfect matchings. The single crossing edge in
+each has the same distribution, given by its weights. Couple the
+two draws on that edge and glue the internal matchings.
+
+Otherwise every odd cut with both shores nonsingleton is slack.
+The columns of the unoriented vertex-edge incidence matrix on the
+positive support must be independent. A dependence would allow
+small perturbations of both signs preserving all constraints.
+Any support vertex of ordinary degree one belongs to an isolated
+edge of weight one. Every remaining component has minimum degree
+two and at most as many edges as vertices by independence, so is
+a cycle. Even cycles, including parallel pairs, have an alternating
+dependence, and odd cycles violate their odd cut constraint.
+Only isolated edges remain. This proves the induction, including
+two vertices. Restrict the doubled graph's perfect matching to
+the first copy.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{H-match}]
+Every illuminable class has at most two members. The pairs sharing
+a class form a matching. If $p_{ij}$ is the probability of pairing
+$i,j$, then testing that pair gives $2-p_{ij}\le2-w_{ij}$,
+so \eqref{H-odd} is necessary.
+
+For $t$ uniform in $\intr K$, the events $t+j-i\in\intr K$
+for fixed $i$ and different $j\ne i$ have probabilities $w_{ij}$
+and are disjoint. Indeed $t-i$ lights $i$ and all such $j$.
+Thus the degree inequalities hold. By Lemma~\ref{H-edmonds}, if
+\eqref{H-odd} holds there is a random matching with $p_{ij}=w_{ij}$.
+Use one class per matched pair and one for each unmatched point.
+For each $Y\subseteq S$,
+\[
+ \E N(Y)=\#Y-w(Y)\le V_K(Y)
+\]
+by the first two terms of inclusion and exclusion.
+
+A triple satisfies \eqref{H-odd} by Theorem~\ref{H-triple}, since a
+common translation into $\intr K$ would give a light. For any odd
+set $T$ containing no marked triple we have the exact formula
+$V_K(T)=\#T-w(T)$. The odd-set bound of \cite[Lemma 4.1]{M}
+is $V_K(T)\ge(\#T+1)/2$, strict when $\#T\ge3$ and all members
+of $T$ are extreme points of $K$.
+This proves \eqref{H-odd} on these sets. A marked triple has
+strict inequality by the extra term in \eqref{H-sharp}.
+
+Take an inclusion-minimal violating odd set $T$, say of size
+$2k+1$. On every proper induced subgraph of $T$ the given weights
+are matching probabilities by the lemma. On deleting any vertex
+the remaining total weight exceeds $k-1$ by the degree bound,
+so some matching in the mixture has size $k$.
+The graph on $T$ is connected since otherwise we could combine
+the component mixtures. A cut vertex is also impossible. Indeed
+take the proper subgraphs each consisting of the cut vertex and
+one component after deletion. The probabilities of using the cut
+vertex in their matchings sum to at most one. Choose at most one
+subgraph to use that vertex with these probabilities and draw
+the matchings conditionally, omitting zero-probability alternatives.
+This gives a matching mixture on $T$, contradicting $w(T)>k$.
+The claimed restriction on tests follows.
+
+For extreme targets every weighted degree is strictly below one.
+For fixed $i$ take a functional uniquely maximized at $i$ among
+the targets. For $t$ near a minimum of this functional on $K$,
+none of $t+j-i$, $j\ne i$, belongs to $K$. This leaves an open
+patch unused. If the stated tests are strict, increase every positive
+weight by a sufficiently small common amount. By finiteness all
+degree bounds and all odd bounds on triples, unmarked sets and
+the specified test sets remain valid. A violation would again
+have a minimal one of the specified kind. Applying the lemma to
+the larger weights therefore gives strictness on every subset
+containing an edge.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{H-product}]
+Use independent partitions in the factors and take tuples of
+classes. All targets in such a class share a light by concatenation,
+since positive steps may be shortened. We recall the integration
+argument of \cite[Theorem 6.2]{B} for these finite families.
+Write the product as $A\times D$, adjoining $D$ last.
+For fixed partition in $D$ let $Y_l$ be the projection on $A$
+of the targets whose last coordinate belongs to class $l$.
+By induction the conditional expected tuple count is at most
+$\sum_l V_A(Y_l)$. At a point $u$ of the ambient space of $A$
+the number of sets $A+Y_l$ containing $u$ is the number of
+classes meeting
+\[
+ R_u=\{b:\exists(a,b)\in Y,\ u-a\in A\}.
+\]
+Its mean is bounded by $V_D(R_u)$. Integrating and dividing by
+$|A|$ gives the desired bound by slicing $Y+(A\times D)$.
+The one-factor assertion follows directly from \eqref{H-random}.
+
+Under the strictness hypotheses take a compatible pair and choose
+any factor where the points differ. Adjoin it last. Their projections on
+the remaining product have overlapping translate interiors.
+On this open set of slices, $R_u$ contains two distinct compatible
+points, so the estimate is strict. Conversely pairwise antipodal
+points need separate lights and have disjoint translate interiors.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{eight} and Corollary~\ref{eightproduct} from Theorem~\ref{J-main}]
+Every odd subset of a set of at most eight points has at most seven points. By
+Theorem~\ref{J-main}(1) all tests \eqref{H-odd} hold, and the proof of Theorem~\ref{H-match} gives a random
+matching with edge probabilities $w_{ij}$ and \eqref{goal}. If the points are extreme, the
+tests on odd sets of at least three points are strict. The last part of the proof of Theorem~\ref{H-match} then
+gives edge probabilities strictly above $w_{ij}$ on all compatible pairs, zero on the other pairs, and strictness of \eqref{goal} for
+every $Y$ that contains a compatible pair. The corollary follows from Corollary~\ref{H-product}.
+\end{proof}
+
+In the same way Theorem~\ref{J-main}(2) gives the second row of Table~\ref{tab:known}. For the last row, let $\#S\le20$ and suppose that
+the displacement condition holds for all marked triples in $S$. Every odd subset has at most nineteen
+points, and it contains a point $z$ on no short pair, because short pairs form a matching (Section~\ref{sec:steps}). So Theorem~\ref{J-main}(3)
+applies to every odd subset. The choice of $z$ may depend on the subset. The third row is the remark after Theorem~\ref{H-match}. It uses
+\cite[Lemma 4.1]{M}.
+
+\section{Directed steps}\label{sec:steps}
+
+From here on $U$ denotes the interior of $K$. We begin the proof of Theorem~\ref{J-main}.
+The ordinary volume comparison on a single family with no jointly
+lit triple is known from \cite[Theorem 1.1]{M}. The additional
+difficulty in \eqref{J-odd} concerns the opposite sign of translation. Indeed,
+since no three open sets $U-i$ meet, \eqref{J-odd} is equivalent to
+\[
+ |K-T|\ge (n+1)|K|/2,
+ \qquad K-T=\bigcup_{i\in T}(K-i).
+\]
+The corresponding estimate on $K+T$ would only suffice directly
+when there is no marked triple.
+
+Fix $T$ and work with uniform $t\in U$. As in \cite[Section 2]{M}
+use two partial functions, always with distinct labels:
+\[
+ D(i)=j\ \Longleftrightarrow\ t+j-i\in U,\qquad
+ L(i)=j\ \Longleftrightarrow\ t-i\text{ illuminates }j.
+\]
+Both are single valued and $L$ extends $D$. Write $i\to j$
+for $D(i)=j$. A missing label has undefined $D$. Write $r$ for
+their number, calling $t$ full if $r=0$ and partial otherwise.
+For the predecessor sets of $i$ under $D,L$ write $H_i,A_i$,
+respectively. Put $B_i=A_i\setminus H_i$, $h_i=\#H_i$ and
+$m_i=\#B_i$. The $B_i$ are disjoint sets of missing labels.
+The goal is
+\begin{equation}\label{J-r}
+ \E r=n-2w(T)\ge1 .
+\end{equation}
+
+We recall two restrictions of \cite[Section 2]{M}.
+Reciprocal arrows require a short pair by subtraction. The short
+pairs form a matching: if $b,b+2(j-i),c,c+2(k-i)$ are interior
+then translating $i$ to $(b+c)/2$ puts $i,j,k$ in $U$.
+Thus in odd size we may choose $z$ on no short pair. We call
+the two members of a short pair mates.
+There are no directed triangles, since for $i\to j\to k\to i$
+and $a=(i+j+k)/3$, the point
+$t+i-a=\frac23(t+i-k)+\frac13(t+k-j)$ and its cyclic counterparts
+are interior. Also $i\to j\to k$ with distinct labels precludes
+shortness of $ik$. In coordinates $i=0,j=p,k=q$, if $b,b+2q$
+are interior, then $(t+q-p+b)/2$ and its translates by $p,q$
+are interior by averaging.
+
+All transfers below use translations on measurable pieces. At an
+input $t$ let $P$ be the weight sent and $M$ the weight received,
+with multiplicities. Thus $\E M=\E P$. A bound $M-P\le r-1$
+will give \eqref{J-r}.
+
+\begin{lemma}\label{J-step}
+For $x\to y$ take the step to $s=t+y-x$. Then $H_x(s)$ is
+$H_y(t)$ with $x$ replaced by $y$, and
+\[
+ A_x(t)\subseteq A_x(s),\qquad
+ A_x(t)\setminus\{y\}\subseteq B_x(s).
+\]
+Call the position $y\in H_x(s)$ flagged if $y\in A_x(s+x-y)$.
+For fixed $x,s$ at most one position is flagged. A given $y$
+can be flagged at only one $x$ over all inputs. If $y$ has a
+mate it must be that $x$.
+\end{lemma}
+\begin{proof}
+The predecessor identity follows from $s+x=t+y$. If $t-k$
+illuminates $x$ then so does $s-k$, by adding the displacement
+$y-x$ to the light. Indeed combine $x+\lambda(t-k)\in U$ with
+$y$ in proportions $1$ to $\lambda$. If $k\ne y$ then
+$s+x-k=t+y-k$ cannot be interior, by the prohibition of
+three common hits. For the flag, two positions $y,w$ would give
+lights $s+x-2y,s+x-2w$ at $x$. Their average illuminates $x$
+by convexity of the open cone of lights, and sends $y,w$ into $U$.
+
+Call $y$ eligible at $x\ne y$ if every affine function with
+range $[0,1]$ on $K$ vanishing at $x$ takes value below $1/2$
+at $y$. Both a flag and shortness imply eligibility, the former
+since the light $s+x-2y$ requires $f(s)>2f(y)$.
+For any triple $x,y,p$ take nonnegative affine functions
+$f_x,f_y,f_p$ on $K$ summing identically to one and each
+vanishing at its own label, allowing zero functions. To obtain
+these, separate the diagonal subspace from the product of
+$U-i$ over the three labels, as in the proof of Lemma~\ref{H-area}.
+The linear parts sum to zero. Orient them so the sum of their
+values on the product is nonnegative. Taking infima, each form
+has its minimum on $K$ at its own label, since each individual
+minimum after the displacement is at most zero. Subtract the
+minima and normalize by the positive constant sum. Eligibility
+of $y$ at both $x,p$ would give $f_x(y),f_p(y)<1/2$ by
+rescaling each nonzero function to unit range. This contradicts
+their sum at $y$.
+\end{proof}
+
+For fixed $x,s$, each incoming position $y\in H_x(s)$ determines
+the unique possible source $s+x-y$ of a step with middle $x$.
+If to several such positions we can assign labels $k$ outside
+$H_x(s)$ illuminated by $s+x-2y$, those labels are distinct
+provided they differ from $x$. Indeed the same averaging argument
+would otherwise illuminate three.
+
+\section{At most one short pair}\label{sec:short}
+
+We prove part~2 of Theorem~\ref{J-main}.
+
+For $n\ge3$, send one unit for each path $k\to i\to j$ on
+three distinct labels to the last $s=t+l(j-i)$ in $U$ with
+integer $l\ge1$. The chain is consecutive by convexity.
+Then $j\to i$ at $s$ is nonreciprocal and $k\in B_i(s)$.
+Indeed the light at $i$ persists along the chain, and a shift
+from $k$ to $i$ at any positive step would by interpolation
+give one at the first step, contradicting Lemma~\ref{J-step}.
+Thus $s,k,i,j$ determine at most one source. The integer
+lengths are bounded by the diameter divided by the shortest
+pair distance.
+
+Write $h_i^*$ for the number of nonreciprocal arrows into $i$
+and $q$ for the number of reciprocal pairs. Then
+\[
+ M-P\le\sum_i h_i^*(m_i-\ind_{\{D(i)\text{ defined}\}})
+ \le(r-1)(n-r-2q)\le(r-1)(n-2).
+\]
+Indeed the indicator counts a continuation of each incoming
+nonreciprocal arrow. A missing $i$ cannot belong to $B_i$.
+The last step uses $q\le1$ at $r=0$ and $n-r\le n-2$ at
+$r\ge2$. Integration proves \eqref{J-r}.
+
+Suppose all targets are extreme. Near any label $z$ there is
+no arrow into $z$ since $2z-j$ is outside $K$ for $j\ne z$.
+There is also no directed cycle. A cycle occurring arbitrarily
+close to $z$ would, by finiteness and passage to the limit,
+express $z$ as the average of the points $z+j-i$ in $K$ over
+its arrows $i\to j$.
+
+If no pair is compatible strictness is immediate. If all are
+compatible, the nonempty open regions of $t$ where $L(z)$ has
+a given value have disjoint relative closures in $U$. Otherwise
+$t-z$ at a common closure point illuminates $z$ and lies in
+the closures of the two other lighting cones. Adding a small
+positive multiple of a common light of those two labels would
+illuminate all three, since an open convex cone contains its
+sum with its closure. Thus by connectedness there is a nonempty
+open patch with $L(z)$ undefined. Contract toward $z$, preserving
+this property. Now $r\ge2$ by acyclicity and $h_z=0$.
+For $r>2$ the last bound above is strict. For $r=2$ the other
+missing label has $m_i=0$, every defined label has $m_i\le1$,
+and $h_z=0$, giving strictness as well.
+
+Otherwise choose $z$ with a compatible neighbor $i$ and at least
+one nonneighbor. The nonneighbors are closed under arrows near
+$z$. Indeed for such a $k$ choose an affine $f$ of range $[0,1]$
+on $K$ with $f(z)=1,f(k)=0$. Then $k\to j$ requires
+$f(j)<1-f(t)$, forcing $f(j)=0$ close enough to $z$ by finiteness.
+Thus a nonneighbor is missing by acyclicity. On an open patch
+arbitrarily close to $z$ we have $z\to i$, by a common light.
+No receipt can use this arrow. A source $t+l(i-z)$ for $l\ge2$
+would approach a point beyond $i$ on the ray from $z$ through $i$.
+For $l=1$ the necessary predecessor $k\to i$ there would require
+a point approaching $2i-k$ in $K$. Both contradict extremality.
+The net contribution of this arrow is at most zero, strictly
+below $r-1$ when $r\ge2$. When $r=1$ the sole missing label
+is a nonneighbor, so $i$ has a continuation, giving contribution
+$-1$. This completes the strict comparison.
+
+\section{Finite sets and arbitrary measures}\label{sec:measures}
+
+We prove Theorem~\ref{L-matching}. The transfers of Section~\ref{sec:short} and of Appendices~\ref{sec:transfers} and~\ref{sec:seven} work for volume, and they also work for the counting measure on a finite
+subset $F$ of $U$. A limit argument then reaches every probability measure.
+
+\subsection{Passing from finite sets to measures}
+Let $S\subset\R^d$ be finite and nonempty and $C$ be a nonempty Borel set in
+$\R^d$. For a finite $F$ write $w_F(x,y)=\card((F+x)\cap(F+y))$,
+using no normalization in this notation.
+
+\begin{lemma}\label{L-pass}
+Suppose that for fixed real coefficients $\alpha_{xy}$ and $A$
+\[
+ \sum_{\{x,y\}\subseteq S}\alpha_{xy} w_F(x,y)\le A\card F
+\]
+for every finite $F\subseteq C$. Then $\sum\alpha_{xy} w_\mu(x,y)\le A$ for every probability $\mu$ with $\mu(C)=1$.
+\end{lemma}
+
+\begin{proof}
+First put arbitrary nonnegative weights on finitely many points of
+$C$. At each level $v\ge0$ take $F$ to consist of the points with
+weight greater than $v$. Integrating in $v$ gives the weighted
+inequality. For a pair intersection one uses
+the smaller of the two weights, taking absent weights to be zero.
+
+Take a basis over the rationals for the rational span of all
+differences $x-y$. Divide all basis vectors by one common positive
+integer so each difference has integer coordinates in the resulting
+basis. Let $G=G_N$ consist of the integer combinations of these
+vectors with coefficients between $-N$ and $N$. They are distinct.
+In rank zero take $G=\{0\}$. For every fixed difference $\delta$, the ratio
+$\card(G\cap(G+\delta))/\card G$ tends to one as $N$ tends to infinity. This follows coordinatewise.
+
+Let $\lambda_g$ be the law of $t-g$ for $t$ of law $\mu$, and set
+$\lambda=\sum_{g\in G}\lambda_g$, $p_g=d\lambda_g/d\lambda$.
+For $\lambda$-almost every $u$ give weight $p_g(u)$ to $u+g$ for
+each $g\in G$. All positive weights lie in $C$ almost everywhere.
+Integrate the finite weighted inequality with respect to $\lambda$.
+For $g+x=h+y=q$ the measures $\lambda_g,\lambda_h$ are $\mu_x,\mu_y$ translated by the
+common vector $-q$. So the pair $x,y$ contributes
+\[
+ \sum_{g+x=h+y,\ g,h\in G}\int\min(p_g,p_h)\,d\lambda
+   =\card(G\cap(G+y-x))\, w_\mu(x,y).
+\]
+The total weight integrates to $\card G$. Divide by this and pass
+to the limit.
+\end{proof}
+
+\subsection{The finite odd inequality}
+Let $S\subseteq\partial K$ be a set no three points of which share a light, let $F\subseteq U$ be finite, and let $T\subseteq S$ have odd size $n$.
+As in Section~\ref{sec:steps} use two partial maps on $T$.
+For $t\in F$ and $i\ne j$ let
+\[
+ L(i)=j\iff t-i\text{ lights }j,\qquad
+ D(i)=j\iff t+j-i\in F .
+\]
+The first map uses illumination in $K$. The second now tests only
+the finite set. We have $D\subseteq L$, since $t-i$ already
+lights $i$ and cannot light two further labels.
+Reciprocal $D$-arrows require short pairs by subtraction. Short
+pairs form a matching, since given $v,v+2(j-i),w,w+2(k-i)\in U$,
+the translation taking $i$ to $(v+w)/2$ also takes $j,k$ into $U$.
+No directed triangle $i\to j\to k\to i$ occurs in $D$. With
+$a=(i+j+k)/3$ we have
+\[
+ t+i-a=\tfrac23(t+i-k)+\tfrac13(t+k-j)\in U
+\]
+and similarly for the other two points, a contradiction.
+
+The
+degree bounds $\sum_{j\ne i}w_F(i,j)\le\card F$ follow from the
+partial map $D$. We need the odd bounds
+\begin{equation}\label{L-finiteodd}
+ \sum_{\{i,j\}\subseteq T} w_F(i,j)
+       \le \tfrac12(\card T-1)\card F.
+\end{equation}
+These are immediate if $n=1$
+or $F$ is empty. Otherwise use the maps on $T$ and let $r(t)$
+be the number of undefined $D$-values, called missing labels.
+The left side of \eqref{L-finiteodd} is
+$\tfrac12\sum_{t\in F}(n-r(t))$. We adapt the two arguments of
+Sections~\ref{sec:steps} and~\ref{sec:short} and of Appendix~\ref{sec:seven} for $\sum_t r(t)\ge\card F$.
+The distinction between membership in $F$ and illumination in
+$K$ matters since $F$ may have gaps on every line.
+
+\subsubsection*{At most one short pair}
+
+Follow Section~\ref{sec:short}. From $t$ send one unit per path
+$k\to i\to j$ of three distinct labels to $s=t+l(j-i)$,
+where $l$ is the last index in the initial consecutive run
+$t,t+(j-i),\ldots,t+l(j-i)$ in $F$. Then $j\to i$ at $s$
+is nonreciprocal. Also $L(k)=i$ at $s$, since adding
+$l(j-i)$ to a light of $i$ preserves that property by convexity.
+But $k\to i$ cannot hold after any positive integer number of steps.
+Indeed $t+j-k\notin U$, since $t-k$ already lights $k,i$.
+If $t+l'(j-i)+i-k$ belonged to $F$ for any $l'\ge1$, interpolation
+in $U$ with $t+i-k$ would give $t+j-k\in U$. Thus $k$ is missing
+at $s$, and $s,k,i,j$ determine at most one source, since any
+nearer source would have recovered $k\to i$.
+
+At each point let $h_i^*$ count the nonreciprocal $D$-arrows
+into $i$, let $m_i$ count the missing labels with $L$-value $i$,
+and let $q$ count reciprocal pairs. The received and sent counts
+$M,P$ satisfy
+\[
+ M-P\le\sum_i h_i^*(m_i-\ind_{\{D(i)\ {\rm defined}\}})
+ \le (r-1)(n-r-2q)\le (r-1)(n-2).
+\]
+Indeed a missing $i$ cannot point to itself under $L$, and every
+nonreciprocal arrow into a defined label has a continuation.
+The last inequality uses $q\le1$ for $r=0$, and $n-r\le n-2$
+for $r\ge2$. Summing and using $n\ge3$ proves \eqref{L-finiteodd}.
+
+\subsubsection*{Odd size through seven}
+
+Here the transfers of Appendices~\ref{sec:transfers} and~\ref{sec:seven} apply without change once every shifted input is tested in $F$ in place of $U$.
+The tests that this requires are checked in Appendix~\ref{sec:finitecheck}.
+
+\subsection{Passage to the matching}
+
+Apply Lemma~\ref{L-pass} with $C=U$ to the degrees and all the odd
+inequalities, noting that every odd subset of eight labels has
+at most seven, and that every subset of $S$ has at most one short pair if $S$ has. Edmonds' matching theorem \cite[Theorem (P)]{E},
+in the form of Lemma~\ref{H-edmonds}, supplies the
+matching. Positive $w_\mu(x,y)$ implies that $(U+x)\cap(U+y)$
+is nonempty and hence that $x,y$ share a light by subtracting
+$x+y$ from an intersection point. Each matched pair meeting a
+subset in two points saves one class. Thus the expected count on
+$Y$ is
+\[
+ \card Y-\sum_{\{x,y\}\subseteq Y}w_\mu(x,y)\le V_\mu(Y)
+\]
+since the sum of all pair minima is at least the sum of the densities
+other than one largest, pointwise. This proves Theorem~\ref{L-matching}.
+
+\section{Exact pair probabilities in products}\label{sec:products}
+
+The following abstract form gives Theorem~\ref{L-tensor}. In each
+factor $i$ let a finite nonempty label family carry probability
+densities $f_{i,a}$ relative to a finite reference measure $\nu_i$.
+Define $V_i,w_i$ by the integrals of the maximum and the minimum as in Section~\ref{sec:intro}.
+Assume a random partition in each factor has probabilities $w_i(a,b)$
+of belonging to the same class, and satisfies the expected count
+bound $V_i$ on every subset. Classes need not be pairs or singletons
+for this argument. On the product write $V,W$ for the corresponding
+integrals with densities $F_x(u)=\prod_i f_{i,x_i}(u_i)$ and product
+reference measure.
+
+\begin{lemma}\label{L-boxes}
+With independent factor partitions, every finite subset $Y$ of the product of the label families
+satisfies
+\begin{equation}\label{L-error}
+ \E N(Y)\le V(Y)+\sum_{\{x,y\}\subseteq Y}
+ \left(W(x,y)-\prod_i w_i(x_i,y_i)\right).
+\end{equation}
+Every bracket is nonnegative and \eqref{L-error} is an equality for
+a two-point subset.
+\end{lemma}
+
+\begin{proof}
+In factor $i$ take the product of the reference space with a
+half-line carrying Lebesgue measure. Represent label $a$ by
+$\{(u_i,t_i):0\le t_i<f_{i,a}(u_i)\}$. The union for any set of
+labels has measure $V_i$ of that set.
+
+The expected tuple count is at most the measure of the union over
+$x\in Y$ of the products of the representing sets. This is the
+slicing argument in the proof of Corollary~\ref{H-product}, on the enlarged spaces.
+Indeed condition on the preceding partitions. For each tuple of
+preceding classes, bound its last-coordinate count in expectation
+by the measure of the union for the last labels attached to it
+by $Y$. At each last-space point the sum of these indicators counts
+exactly the preceding tuples meeting the projection restricted to
+last labels present at that point. Apply induction to this subset
+and integrate. There are only finitely many such subsets.
+
+At fixed $u$ the products become boxes in the $t$ coordinates,
+anchored at zero. The box at $x$ has volume $F_x(u)$ and its
+intersection with the box at $y$ has volume
+$\prod_i\min(f_{i,x_i}(u_i), f_{i,y_i}(u_i))$.
+For $Y$ nonempty choose one box of largest volume. The excess of
+the union over that box is at most the sum over all other boxes
+of their volumes outside it. In each pair considered this is the
+smaller volume minus the intersection. Summing instead over all
+pairs only increases the bound. Integration gives \eqref{L-error}.
+For two points the expected count is $2-\prod_i w_i(x_i,y_i)$,
+as required for equality. The empty case is immediate.
+\end{proof}
+
+If the positive densities agree almost everywhere in all but at
+most one factor, the product of the pointwise minima equals
+the pointwise minimum of the products. Indeed either a product
+vanishes or all but at most one coordinate density agree.
+Thus all brackets vanish in \eqref{L-error}.
+
+Conversely suppose two factors violate the density condition.
+By finiteness fix ordered pairs $a,a'$ and $b,b'$ such that
+$0<f_a<f_{a'}$ and $0<g_b<g_{b'}$ respectively on sets of positive
+reference measure in the two factors. Keep other coordinates
+constant, which does not change the integrals after integrating
+those coordinates out. Test
+\[
+ (a,b),\qquad(a',b),\qquad(a,b')
+\]
+with densities $P=f_ag_b$, $Q=f_{a'}g_b$, $R=f_ag_{b'}$.
+For any coupling the count equals three minus the two indicators
+of co-membership for the chosen factor pairs. Indeed the second
+and third points lie together precisely when both events occur.
+Therefore
+\begin{align*}
+ \E N(Y)-V(Y)
+  &=\int\left(P+Q+R-\min(P,Q)-\min(P,R)-\max(P,Q,R)\right)\\
+  &=\int (\min(Q,R)-P)_+>0,
+\end{align*}
+where positivity follows on the product of the two chosen sets.
+In particular no dependence between the partitions repairs the
+bound. Even the bracket for the last two points in \eqref{L-error}
+is positive, since there the product of the two minima is $P$.
+
+Applying this argument to Theorem~\ref{L-matching} proves
+Theorem~\ref{L-tensor}, since lights in a tuple of classes concatenate
+after shortening steps. The three points giving the obstruction
+actually share a light in that setting, as both pairs are compatible.
+
+\subsection*{An atomic example}
+
+In the triangle with vertices $(0,0),(1,0),(0,1)$ use
+$a=(0,1/2)$ and $a'=(1/2,0)$. Give $(1/10,6/10)$ mass $2/3$
+and $(6/10,1/10)$ mass $1/3$. The translates meet only at
+$(6/10,6/10)$ with masses $1/3,2/3$ respectively.
+Take two copies and omit $(a',a')$ from the four possible tuples.
+The expected count is $3-1/3-1/3=7/3$. At the joint overlap the
+three masses are $1/9,2/9,2/9$. This is the only point where
+$\min(Q,R)>P$, so $V(Y)=7/3-1/9=20/9$.
+
+\appendix
+
+\section{Stability for three translates}\label{sec:stability}
+
+\begin{proof}[Proof of Theorem~\ref{H-stability}]
+We use the notation of Section~\ref{sec:triple}. In particular $U$ is again the open planar slice of $\intr K$, and $\mu$ is the area on the torus.
+Since $a>0$ we are in the noncollinear case, and every pair can be translated into $\intr K$. Use the planar and transverse
+coordinates of Section~\ref{sec:triple}. Put $c=|C|$ on each slice, $\delta=1-1/r$ and
+$P=\{t:c(t)>0\}$, where $t$ is the transverse coordinate.
+This $P$ is the projection of the common open intersection, so
+it is open, bounded, convex and nonempty. We use unit mass on a
+zero-dimensional base. By \eqref{H-slack}, $L>\delta$ and
+\[
+ a|K|=\int c\le |P|\frac{(L-\delta)^2}{2D_0},\qquad
+ \frac{|P|}{2}+\int_{t\notin P}\mu(U)\,dt\le(1+\epsilon)a|K|.
+\]
+The second inequality follows by integrating the Euler estimate
+$|U|$ minus the pair sum at least $\mu(U)-c$, which is at least
+$1/2$ on $P$ by Lemma~\ref{H-torus}.
+
+The determinant $D_0$ is affine separately in $u,v,w$ on
+$[L,1-L]^3$. At mixed corners its value is $L(1-L)$, and at the
+other two it is $1-3L(1-L)\ge L(1-L)$. Consequently
+\[
+ 1+\epsilon\ge\frac{D_0}{(L-\delta)^2}\ge\frac{1-L}{L},
+ \qquad L\ge\frac1{2+\epsilon}\ge\frac13,\qquad
+ \frac1{D_0}\le H:=\frac{(2+\epsilon)^2}{1+\epsilon}.
+\]
+Use $\Phi(y)=(f(y),t)$ and $B=\overline P$. In the original
+coordinates the preimage of $\Delta\times B$ has slice area
+$1/(2r^2D_0)$ over $B$ and contains $K$ there. For $t\in P$,
+planar Brunn--Minkowski applied to $C-T\subseteq U$ gives
+$|U|\ge(\sqrt c+1/\sqrt2)^2\ge4c$.
+Thus the volume missing inside this product, in the original
+coordinates, is at most
+\[
+ \frac{|P|}{2r^2D_0}-4a|K|.
+\]
+
+Outside $P$ we claim $|U|\le4\mu(U)$. In planar coordinates
+$\xi,\eta$ the widths of $U$ in $\xi,\eta,\xi+\eta$ are at most
+\[
+ \frac{1-L}{rD_0}\le\frac1L\le3.
+\]
+Indeed the matrix of the planar map to the first two components
+of $f$ has columns $r(b^2-b^1),r(b^3-b^1)$ restricted to those
+components, with the points ordered as $0,p,q$. By Cramer's rule
+a width is bounded by the largest absolute determinant of a
+difference from $\Delta-\Delta$ and a column difference $b^i-b^j$,
+in the first two coordinates, divided by $rD_0$. For the sum
+use the difference between the last two columns. Testing vertex
+differences in $\Delta-\Delta$ gives precisely absolute entries
+of the column difference, at most $1-L$.
+
+Five points in one lattice offset would give two of the same
+parity in both coordinates. Since $U$ is open their differences
+in both coordinates and their sum have absolute value less than
+three. Thus they differ by twice one of the three lattice edge
+directions. Their midpoint belongs to $U$. Translating and
+permuting triangle vertices as before we may take the three
+points as $(0,0),(1,0),(2,0)$, preserving the three width tests
+up to signs and permutation. The first coordinate and the sum
+of coordinates of every offset point are now in $\{0,1,2\}$.
+At second coordinate $1$ either possibility $(0,1),(1,1)$
+completes a forbidden upright triangle. At $-1$ the possibilities
+$(1,-1),(2,-1)$ complete a forbidden downward triangle.
+At $2$ or $-2$ the only possibilities $(0,2),(2,-2)$ force an
+excluded point by taking the midpoint with $(0,0)$ or $(2,0)$
+respectively. There can be only the three original points, a
+contradiction. Integrating the multiplicity bound proves the claim.
+
+Since $H\ge4$, the total symmetric difference in the original
+coordinates is at most
+\[
+ H\left(\frac{|P|}2+\int_{t\notin P}\mu(U)\,dt\right)-4a|K|
+ \le (4\epsilon+\epsilon^2)a|K|.
+\]
+The ratio is affine invariant and $4a\le1$ by \eqref{H-sharp}.
+Finally $\delta\le L(1-1/\sqrt{1+\epsilon})\le\epsilon/4$,
+so $r\le4/3$ and $r-1\le\epsilon/3$. After translation the first
+coordinates of the centers are $rb^j+(1-r)o$, where
+$o=(1/3,1/3,1/3)$. Each $b^j$ differs from the respective edge
+midpoint by at most $1/2-L\le\epsilon/4$ in each entry. Thus
+the final error is at most $r\epsilon/4+(r-1)/3\le\epsilon/2$.
+\end{proof}
+
+
+\subsection*{The linear order is necessary}
+
+In the probability triangle truncate at $\xi_1\le1-\eta$ for
+$0<\eta\le1/4$ and keep the original edge midpoints as centers.
+Use the full triangle as area unit. Each full pair intersection
+and the triple intersection have all lower bounds $1/2$ and area
+$1/4$. The upper bound on the first coordinate removes area
+$\eta^2$ exactly when the center with first coordinate zero is
+among those used. Hence, writing $W=\sum_{i<j}w_{ij}$,
+\[
+ W=\frac{3/4-2\eta^2}{1-\eta^2},\qquad
+ a=\frac{1/4-\eta^2}{1-\eta^2},\qquad
+ \epsilon=\frac{1-W-a}{a}=\frac{2\eta^2}{1/4-\eta^2}.
+\]
+
+Suppose some triangle differs from the truncated body in area of
+symmetric difference less than $\eta^2/400$. Its area exceeds
+$9/10$. About each of its vertices shrink it by a factor
+$\gamma=\eta/18$. Each small copy has area exceeding $\eta^2/400$
+and so meets the truncated body. For width $w$ in any one
+barycentric coordinate, each extremum can therefore protrude by
+at most $\gamma w$. Thus $w\le1+2\gamma w$ and $\gamma w<\eta/10$.
+Adding $\eta/10$ to all three coordinates puts the triangle into
+a nonnegative trapezoid of coordinate sum $s=1+3\eta/10$ with first
+coordinate at most $h=1-8\eta/10$. A triangle there has area
+at most $sh$ in our units. Indeed the absolute area determinant
+is convex separately in each vertex, so the maximum occurs at
+trapezoid vertices. Two must then share the first coordinate,
+zero or $h$, and have second coordinates at distance at most $s$.
+But $sh<1-\eta^2-\eta^2/400$, a contradiction.
+The relative difference from every triangle is thus at least
+$\eta^2/400\ge3\epsilon/12800$. This precludes a uniform
+$o(\epsilon)$ bound even without constraints on the centers.
+
+\subsection*{Collinear stability with fixed endpoint displacement}
+
+Write $W=\sum_{i<j}w_{ij}$ as before. Let $v$ be the vector between the outer centers, and put
+$\beta=\min(\alpha,1-\alpha)$ in the notation of
+Theorem~\ref{H-triple}. If $1-W<2\beta$, the best relative volume
+of symmetric difference from a product with interval displacement
+$v$ is at most $(1-W)/(2\beta)$. Here products are affine images
+of $[0,1]\times B$ whose linear parts send the unit interval
+displacement to $v$.
+
+Indeed $v$ lies outside $\intr K-\intr K$. Separate it from this
+open set and normalize the linear functional to take value one
+at $v$. Its width on $K$ is at most one. Use it as height, subtract
+its minimum, and project along $v$ for the transverse coordinates.
+Then all chords lie in $[0,1]$. For chord length $l=l(t)$ the
+length computation at the end of the proof of Theorem~\ref{H-triple} gives
+\[
+ (1-W)|K|=\int\min(l,1-l,\beta)\,dt
+ \ge 2\beta\int\min(l,1-l)\,dt.
+\]
+On the open transverse projection the set where $l>1/2$ is open
+and convex by continuity and concavity. It is nonempty by the
+strict hypothesis. Use its closure as base $B$. Including the unit
+interval there and excluding it elsewhere realizes exactly the
+last integral without its coefficient as the volume of symmetric
+difference. It is optimal because each candidate has either an
+empty chord or one of length one. For sharpness take $[0,c]\times B$
+with $c$ decreasing to $1/2$ from above, keeping the given
+unit endpoint displacement. For $\beta<1/2$ and $c$ close enough to
+$1/2$, the relative error $(1-c)/c$ divided by $1-W=\beta/c$
+tends to $1/(2\beta)$. For $\beta=1/2$ the bound is attained.
+
+\section{One-step transfers}\label{sec:transfers}
+
+For the remaining cases take $n$ odd, $n\ge3$, and $z$ on no
+short pair, chosen as in part 3 of Theorem~\ref{J-main} when that
+part is used. Write $d=L(z)$ locally for the distinguished label,
+unrelated to the ambient dimension. If undefined it has empty
+predecessor sets and zero counts. We work with one-step transfers
+of total weight at most one per input. Let $M_x$ be the weight
+received with middle $x$, meaning that the step used an arrow
+$x\to y$. By Lemma~\ref{J-step}, $M_x\le h_x$.
+A step with middle $d$ keeps that middle distinguished at the
+image. Fix orders to settle choices. The finite tests below
+are measurable since illumination is open and only bounded
+integer chains occur.
+
+\subsection*{Common rules}
+
+We first specify the inputs that must send one unit. They are
+all full inputs and the partial inputs with
+\begin{equation}\label{J-required}
+ d\text{ defined},\qquad m_d=r,\qquad h_d\ge1.
+\end{equation}
+At such inputs $i=d$ has a step $i\to j$. Indeed a missing
+$i$ cannot belong to $B_i$. At a full input $z\to i$, and
+$j\ne z$ since $z$ is unpaired. At a partial input
+$|A_i|=r+h_i\ge2$.
+
+Use the following ordinary step first. Send one unit on $i\to j$
+if $j\in A_i$ or $h_j\le |A_i|$. Thus at the image, $m_i\ge1$,
+and if $h_i>m_i$ the incoming position is flagged.
+
+Call the following transfers high steps. Send one unit on an
+arrow from indegree at least three to strictly smaller indegree,
+or split one unit equally along a directed cycle of constant
+indegree at least three. In the latter case each step has weight
+at most $1/2$. A high step into $y$ from $x$ gives $m_x\ge2$
+at the image. If $h_x\ge m_x$ there, any high unit requires the
+flag. If $h_x>m_x$ any high arrival requires the flag and has
+weight at most $1/2$, with $h_x=m_x+1$. These follow since
+at least the source indegree minus one survives in $B_x$,
+and the source indegree dominates the receiving indegree.
+
+\subsection*{Full inputs without an ordinary step}
+
+If the maximum indegree is at least three, use a high step.
+Indeed some maximum sends to a smaller value or the maxima
+contain a cycle. Otherwise $z\to i\to j$, $h_i=1$ and $h_j=2$.
+Starting with $i\to j$ follow the arrows to the first step
+$x\to y$ entering indegree one or a reciprocal pair. For the
+proof for larger sets in Appendix~\ref{sec:large} allow this further
+stopping test:
+\begin{equation}\label{J-other}
+ H_y=\{x,p\}\quad\text{and some }q\ne y\text{ sends to }p.
+\end{equation}
+For $n\le7$ no further test is needed. Indeed a cycle of length
+at least four all of whose indegrees are two uses at least eight
+arrows. With \eqref{J-other} even such a cycle forces a stop at
+latest on entry, since $i$ of indegree one is outside such a cycle and
+its entering edge has another predecessor at the destination
+coming from the cycle.
+
+Use one unit on the stopping step. Call the step additional if
+$x=i$, separate otherwise. The first step cannot be reciprocal
+since $i$ has only predecessor $z$. At any later stop the
+middle $x$ has indegree two, and the step is nonreciprocal since
+we stop on first reaching a reciprocal pair. A separate step
+therefore creates $m_x\ge2$ at its image, and an additional step
+puts $z$ in $B_i$. If the stop enters $y\leftrightarrow p$,
+the triple $x,y,p$ is marked at $t+y$. It avoids $z$, as $y,p$
+are mates and $x=z$ would give $y=i$ of indegree one.
+
+\subsection*{Partial inputs without an ordinary step}
+
+Suppose \eqref{J-required} holds. Then
+\[
+ a=r+h_i\ge2,\quad h_j>a,\quad j\notin A_i.
+\]
+In particular $j$ is defined under $D$. For $n\le7$ its
+indegree is the unique maximum since there are at most six
+arrows and $h_i\ge1$. Send a high unit from $j$.
+For larger sets Appendix~\ref{sec:large} will continue this walk.
+
+\section{Seven or fewer labels}\label{sec:seven}
+
+We use the common rules without \eqref{J-other}. The only dangerous
+coincidence of two stopping steps through the same middle $x$
+uses $x\to y\leftrightarrow p$ at $t$ and
+$x\to p\leftrightarrow y$ at $t+e$ with $e=y-p$.
+In fact these are the only two positions if the receiving
+indegree is two. Such competition needs $t+2e\in U$.
+
+\subsection*{Splitting and continuing}
+
+For every full stop $x\to y\leftrightarrow p$ with $t+2e\in U$,
+send half the unit as before and the other half on $y\to p$ to
+$t-e$. This latter step starts a chain. Its arrival is flagged
+with $p\in H_y$ and $x\in B_y$. Two competing stops as above
+are both split, by applying the same test from each side.
+
+At remaining partial inputs $u$ that do not meet \eqref{J-required},
+consider a middle $y\ne d$ such that every missing label outside
+$B_y$ lies in $B_d$, and $h_d\ge m_d$. If $m_d=1$ and $z\to d$
+also require that $z$ be eligible at $d$ as in Lemma~\ref{J-step}.
+Consider two configurations.
+\begin{enumerate}
+\item For a full split with labels $x,y,p$ and input $t$ as above,
+$u=t-l(y-p)$ for some positive integer $l$, with $p\to y$
+and $B_y=\{x\}$ at $u$.
+\item $h_y=m_y=2$ at $u$.
+\end{enumerate}
+In the first configuration $L(y,u)\ne x$, including the
+possibility of no value. Indeed use the affine functions on
+$x,y,p$ of Lemma~\ref{J-step}. The interior points $u,t+2e$
+give $f_p(y)<1/(l+2)$, hence $f_x(y)>1-1/(l+2)$.
+Since $t+y-x\in U$,
+\begin{equation}\label{J-support}
+ f_x(u)\le f_x(t)+l(1-f_x(y))
+ <(l+1)(1-f_x(y))< f_x(y).
+\end{equation}
+The length is bounded since $y,p$ are distinct and $U$ bounded.
+
+Send a half unit using the first applicable rule below. If there
+is a choice of configurations use one permitting a payment if
+possible. If none permits one, send zero.
+\begin{enumerate}
+\item If $h_y\ge2$ and $D(y)$ is defined, use the step from $y$.
+\item Otherwise if $m_d>0$ and $D(d)$ is defined, use the step
+from $d$. Call this a distinguished half. We have $|A_d|\ge2$.
+Unless flagged at the image, the destination indegree is at most
+three: $r\ge2$ and $h_d,h_y\ge1$, so any other destination
+has indegree at most three. A destination $y$ with $h_y\ge2$
+must be missing by the preceding rule and hence belongs to $B_d$.
+\item Otherwise continue only in the first configuration with
+$h_y=1$ and $y\to q$. Prefer any nonreciprocal step from
+indegree at least two into indegree one. If unavailable, use
+the step out of $q$ if $h_q\ge3$ and $q$ is defined. This is
+a strict decrease from the unique maximum, carrying only half.
+In the remaining cases use $y\to q$ subject to the following
+diversion. If $q\to x$, $h_q=2$, $H_q=\{y,w\}$ with $q,w$ mates
+and $z$ eligible at $p$, use $q\to x$ instead.
+\end{enumerate}
+In configuration 1 some rule always applies. If $y$ is missing
+then $y\in B_d$, and $d$ cannot also be missing: it would equal
+$x$, contrary to \eqref{J-support}.
+
+A half from $y$ to $p$ in configuration 1 continues the chain.
+It is flagged and keeps $x$ missing toward $y$ at the next input.
+Call a half from $y$ to $q\ne p$ in the last rule a turn.
+Here $q\ne x$ by \eqref{J-support}, and the turn puts $x,p$
+in $B_y$ at its image. If $h_q\ge3$ at the source of a turn,
+$q$ is missing by the higher priority option. Thus $q\in B_d$
+and $d$ is missing by the distinguished rule, forcing $d=x$.
+In particular $L(q)=x$ and $h_q\le3$ by $r\ge2$ and
+$h_x,h_y\ge1$.
+
+A diversion puts $y,w$ in $B_q$ at the image and has destination
+indegree at most three since $r\ge1,h_y=1,h_q=2$.
+Here $x,y,p,q,w,z$ are distinct: $x$ is missing and different
+from $z$, and the two pairs of mates are disjoint.
+The step out of $y$ in rule 1, unless a chain continuation,
+leaves at least three missing predecessors at its image.
+In configuration 2 there were four light predecessors.
+In configuration 1 only $p$ can be reciprocal and $x$ cannot
+be the destination.
+
+\subsection*{Counting receipts}
+
+At a receiving input $v$ abbreviate $h=h_a(v),m=m_a(v)$ for
+a middle $a$. We have $h+m\le6$ and each arrival requires $m\ge1$.
+Ordinary and additional steps and distinguished halves require
+$a=d$ at the image, by persistence of the light from $z$.
+A high arrival at $m=2$ requires its incoming label to be the
+mate of $a$, because one of at least three shift predecessors
+must have been excluded. The same mate is needed for a chain
+half. A turn or diversion instead puts the mate in $B_a$.
+When $h\ge3,m=2$, at most one turn or diversion arrives in
+total. Indeed its incoming label $j$ was missing at the source
+and pointed under $L$ to the unique member of $B_a(v)$ other
+than the mate. Thus $v+a-2j$ illuminates this member. Use the
+averaging argument after Lemma~\ref{J-step}.
+
+At $a=d$ we have $M_a\le m$. Only $h>m$ needs proof.
+For $h>m=1$ each arrival must be flagged unless it is an additional
+step. With an additional step $h=2$ and the two incoming labels
+are mates of one another, so neither can be flagged at $a$.
+Two competing additional steps have both been split. For $h>m=2$
+there is at most one flag and all other receipts are halves
+requiring $h=3$, giving at most two in total. Also, if
+$z\to d$, $m_d=1$ and $M_d=1$, then $z$ is eligible at $d$.
+An additional step would need two mates as incoming labels,
+impossible with $z$ among them. An ordinary or distinguished
+arrival must have incoming label $z$ by Lemma~\ref{J-step}, since
+$z$ is still a shift predecessor. Thus it is flagged. The only
+other possibility is a chain half, alone insufficient.
+
+At $a\ne d$ every positive $M_a$ is at most $m-1$, except
+for two possible cases with $M_a=m-1/2$:
+\begin{enumerate}
+\item $m=1$ and a chain half arrives,
+\item $h=m=2$ and a unit separate step arrives together with
+a turn or diversion.
+\end{enumerate}
+Indeed $h<m$ suffices immediately. At $h=m=3$ only a flagged
+high step can cost more than a half. For $m=1$ only a chain
+half can arrive, with a unique flag. For $m=2,h\ge2$ a high
+or chain arrival requires the mate in $H_a$, excluding a turn
+or diversion and excluding a separate step at $h=2$, where the
+incoming labels would be mates of each other. Without such a flag,
+at $h>2$ at most one turn or diversion arrives. At $h=2$
+two separate steps competing have both been split. This leaves
+exactly the indicated possible exceptions.
+
+\subsection*{A unit and a half at the same middle}
+
+Consider the second exception, assuming all missing labels
+outside $B_a$ lie in $B_d$, $h_d\ge m_d$, and $z$ is eligible
+at $d$ if $z\to d$ and $m_d=1$. We claim configuration 2
+permits a half. Otherwise $a$ is missing, so $a\in B_d$, and
+$d$ is also missing, so $d\in B_a$. Now
+\[
+ 7\ge r+h_a+h_d\ge 2+m_d+2+m_d
+\]
+gives $B_d=\{a\}$. Neither missing label in $B_a$ is $z$ by
+the turn and diversion descriptions, and $a$ has a mate.
+Hence $z\to d$ and $z$ is eligible at $d$.
+For a diversion $a=q$, $B_a=\{y,w\}$, contradicting eligibility
+at $p$ by uniqueness.
+
+For a turn let $a=y$ and denote the source by $u$, so
+$v=u+q-y$. The full separate input must use $y\to w
+\leftrightarrow q$ with $w$ the other member of $H_y(v)$.
+Put $g=q-w$. Thus
+\[
+ u'=u+g\ \text{is full},\qquad
+ H_y(v)=\{q,w\},\quad B_y(v)=\{x,p\},\quad
+ H_q(u)=\{y,w\},\quad H_y(u)=\{p\}.
+\]
+We have $H_y(u')=\{x,p\}$ since both its predecessors must
+enter $B_y(v)$. Also $H_w(u)\subseteq\{q\}$ since the step
+$w\to q$ goes to a full input. The labels $x,y,p,q,w,z$
+are distinct as before.
+If $d$ at $v$ equals $x$, then $v-y$ illuminates $x$, giving
+$f_x(u)+f_x(q)>2f_x(y)$. Yet $u'+y-x$ is interior, so
+\[
+ 1> f_x(u)+f_x(q)-f_x(w)+f_x(y)>3f_x(y)-f_x(w)>1
+\]
+by $f_x(y)>2/3$ in \eqref{J-support}. Thus $d$ at $v$ equals $p$
+and $z$ is eligible at $p$.
+
+If $q$ is missing at $u$, then $q$ points under $L$ to the
+distinguished label there. That label must be missing by the
+priority of the distinguished half, and hence equals $x$.
+At $u$ we have $7\ge r+h_x+h_q+h_y\ge1+2m_x+2+1$, so
+$B_x=\{q\}$ and $z\to x$. The configuration requires eligibility
+at $x$, a contradiction. If $q\to x$ at $u$, the diversion had
+priority. If $q\to w$ at $u$, then $u'+2(w-q)=u-g$ belongs to $U$,
+so the separate step was split, contradicting its unit weight.
+
+Finally $q$ cannot send to $y$ by $H_y(u)=\{p\}$, nor to $p$
+by the two-step restriction on mate endpoints. Suppose it sends
+to some $b$ outside $x,y,p,q,w$. If $h_b=1$ there was a preferred
+nonreciprocal descent. Otherwise there must be a seventh label $c$
+with $c\to b$, since all other arrows are fixed and $x$ is missing.
+One of $b,c$ is $z$. Now $b$ cannot be missing: it would have
+to point under $L$ to $x$ by the same priority argument as for
+a missing $q$, requiring $h_x\ge1$ with no available source.
+It cannot send to $c$ since $z$ is unpaired. It cannot send to
+$w,y,q$ by their incoming sets. Thus $b$ sends to $x$ or $p$,
+giving a preferred nonreciprocal descent to indegree one in
+either case. This proves the claim.
+
+\subsection*{Summation}
+
+On full inputs $M=0$ and $P=1$. On partial inputs with receipts
+only through $d$, $M>r-1$ implies $m_d=r$ and $h_d\ge1$, so
+$P=1$. Otherwise each receiving middle different from $d$ saves
+at least half against its missing count. By disjointness and
+half-integrality, $M>r-1$ requires just one such middle, saving
+exactly half, all other missing labels in $B_d$ and $M_d=m_d$.
+Hence $h_d\ge m_d$ and the eligibility test, when required,
+holds. The chain exception gives the data of configuration 1
+with $l$ increased by one at each continuation. The other
+exception permits a half by the preceding argument. Thus
+$M-P\le r-1$ throughout, proving the bound in part 1 of Theorem~\ref{J-main} by integration. Strictness for extreme points is proved in Appendix~\ref{sec:strict}.
+
+\section{The displacement condition}\label{sec:large}
+
+We now prove part 3 of Theorem~\ref{J-main}, restarting with the common rules of
+Appendix~\ref{sec:transfers} and using \eqref{J-other}. No chain splits or further
+configurations of Appendix~\ref{sec:seven} are used. On partial inputs outside
+\eqref{J-required} send zero.
+
+\subsection*{Completing the partial rule}
+
+After ordinary failure on a required partial input follow the
+arrows from $i$ through $j$. Use a high unit on the first
+subsequent step decreasing indegree if one occurs. If the walk
+never decreases and enters a cycle, split a unit on that constant
+cycle by the high rule. These are high steps since $h_j\ge3$.
+Otherwise the path ends at a missing $k$, without repeats,
+and $L(k)=i$. Every step on this path is unflagged: this holds
+for the first by ordinary failure, for intermediate steps by
+the next distinct destination, and for the last since $k$
+points under $L$ back to $i$.
+
+For exactly two steps $i\to j\to k$ send half on each, except
+that if $h_j=4$ send $3/8$ first and $5/8$ second.
+Call these payments special. At any image $s$ and middle $x$,
+at most $m_x(s)$ special payments arrive. Indeed each incoming
+$y$ has a distinct tag in $B_x(s)$ illuminated by
+$s+x-2y=t-y$, using the averaging after Lemma~\ref{J-step}.
+On the first step the tag is $k$ by $L(k)=i$ and $j\to k$.
+On the second the tag is $i$ by $i\to j$ and $L(k)=i$.
+A first payment gives $m_x(s)\ge a\ge2$ and a second gives
+$m_x(s)\ge h_j\ge3$, with at least four for weight $5/8$.
+
+For at least three steps consider the first four vertices, writing
+$a,b,c,e$ for $r+h_i,h_j$ and the next two indegrees. Thus
+\[
+ 2\le a<b\le c\le e,\qquad a+b+c+e\le n.
+\]
+The second inequality counts incoming arrows at distinct vertices,
+plus missing labels. If no ten translates have common interior
+then $e\le8$ since $t+x$ has $1+h_x$ representations.
+
+Call payments on this longer path regular. For $e\le8$ send
+up to $1/2$ on the first step if $b=3$, up to $1/4$ if $b=4$,
+and zero otherwise. Then on the next two steps send up to the
+following capacities in order until the unit is spent. The row is
+the indegree at departure and the column the indegree at destination.
+\[
+\begin{array}{c|rrrrrr}
+ &3&4&5&6&7&8\\\hline
+3&1/2&1/2&1/4&0&0&0\\
+4&&2/3&1/2&1/8&1/8&1/8\\
+5&&&3/4&5/8&1/4&1/4\\
+6&&&&5/8&5/8&5/8\\
+7&&&&&3/4&3/4\\
+8&&&&&&3/4
+\end{array}
+\]
+Indeed the row minima are $0,1/8,1/4,5/8,3/4,3/4$.
+Adding these to the respective columns and taking row minima gives
+at least $1/2,3/4,1,1,1,1$ respectively, as needed.
+
+For $e\ge9$ we have $n\le19$ and $a+b+c\le10$.
+If $b=3,c\le4$ the first two steps pay half each as before.
+The only other possibilities are
+\[
+\begin{array}{c|ccc}
+ (a,b,c,e)&\text{first}&\text{second}&\text{third}\\\hline
+ (2,3,5,9)&1/2&1/4&1/4\\
+ (2,4,4,9)&1/4&2/3&1/12
+\end{array}
+\]
+and the third step is then the last, since the four entries
+already sum to nineteen. The first two payments respect the preceding
+capacities.
+
+\subsection*{The two possible conflicts at indegree two}
+
+At a receiving middle $x$ put $h=h_x(s),m=m_x(s)$ and
+$d=L(z,s)$ when defined. All arrivals give $m\ge1$.
+Ordinary, additional and first payments on the partial paths require
+$x=d$. All later path payments require $m$ at least the departure
+indegree, hence at least three. High and separate steps give
+$m\ge2$, and separate arrivals have $h\le2$.
+
+We show $M_x\le1$ in the two cases $x=d,h=2,m=1$ and
+$x\ne d,h=m=2$. In the former only ordinary and additional
+steps can arrive, and two ordinary arrivals would require two flags.
+In the latter only high and separate steps are possible.
+A high arrival requires three predecessors at its source,
+one excluded by reciprocity, hence a flag. Two such steps
+therefore cannot compete.
+
+Consider an additional or separate step $x\to y$ at $t$ with
+$H_y(t)=\{x,p\}$. The only competitor through $x$ comes from
+$t'=t+y-p$ via $x\to p$. If \eqref{J-other} holds, the step
+$p\to y$ from $t$ to $t'$ leaves $q$ missing toward $p$.
+This excludes any full source and any ordinary step through $x$.
+A high competitor in the second case would need $p\to x$
+at $t'$ by reciprocity. Since the source is partial,
+\eqref{J-required} forces its distinguished middle to be $p$.
+But then $p\to x$ is ordinary, by the reverse arrow and the
+missing $q\ne x$ pointing to $p$. That step takes priority.
+
+Otherwise $y,p$ are mates, so neither can be flagged at $x$.
+For another competing stop the argument with inputs exchanged
+excludes its option \eqref{J-other}. Thus $y\to p$ at $t$ and
+$p\to y$ at $t'$. Writing $f=y-p$, both $t-f$ and $t+2f$
+are interior, violating the displacement condition for the
+marked triple $x,y,p$ avoiding $z$.
+
+\subsection*{Remaining receipts with $h\le8$}
+
+We prove $M_x\le m$ at $x=d$, and $M_x\le m-1$ at every other
+receiving middle, also when $d$ is undefined. Consider the latter
+first. The case $h<m$ is automatic. For $h=m\ge3$ at most
+one position costs a full unit, by the flag restriction.
+The rest cost at most $(h-2)/(h-1)$ each by column $h$ of the
+table, the special payments and the high cycle rule. This gives
+$m-1$.
+
+Take $h>m$. Any high arrival is a flagged half or less and
+requires $h=m+1$. A regular payment uses a row at most $m$.
+At most $m$ special payments enter. The following bounds follow
+by reading the indicated columns.
+\begin{itemize}
+\item For $m=2$ only the possible high flag occurs. For $m=3,h=4$
+each position costs at most $1/2$. For $m=3,h\ge5$ at most
+three specials cost at most $1/2$ each. The rest cost at most
+$1/4$ at $h=5$ and zero above five.
+\item For $m=4,h=5$ at most four positions cost up to $5/8$
+and the rest at most $1/2$. For $m=4,h\ge6$ at most four
+cost up to $5/8$ and the others at most $1/8$. Both totals
+are at most three.
+\item For $m=5,h=6$ each costs at most $5/8$. For $m=5,h\ge7$
+at most five positions cost up to $5/8$ and the rest at most
+$1/4$, giving at most $31/8$. For $m=6$ each costs at most
+$5/8$, and for $m=7$ each costs at most $3/4$.
+\end{itemize}
+These give the asserted saving in every case.
+
+At $x=d$ only $h>m$ needs checking. For $m=1$ only a flag
+is possible beyond the collision case. For $m\ge3$ the same
+bounds above work with one position replaced by a unit flag.
+First special payments count among the specials and a first
+regular payment here requires $h=4$ and costs $1/4$.
+For $m=2,h=3$ one flag and two halves suffice.
+For $m=2,h=4$ the only specials are first steps, at most two
+of weight $3/8$. Apart from the flag all remaining positions
+cost at most $1/4$, giving total at most two. At $m=2,h\ge5$
+only a possible flag and at most two special first steps can arrive.
+
+\subsection*{Larger receiving indegrees}
+
+Let $h\ge9$. The case $h<m$ is automatic, as is $h=m$ at $x=d$.
+At $h=m$ outside $d$ only a possible flag costs more than $5/8$, with
+$1+5(h-1)/8\le m-1$.
+For $h>m$ the only possible ordinary or high receipt is the
+unique flag. Outside $d$ this costs at most $1/2$ and requires
+$h=m+1$. At $d$ it can cost one. The specials alone with this
+flag suffice: at most $m$ cost up to $5/8$ each, at most $1/2$
+each if $m\le3$. For $m=2$ outside $d$ no special can arrive,
+and for $m=1$ none can arrive anywhere.
+
+A regular arrival here must be a last step with $h=9$.
+A weight $1/12$ needs $m\ge4$ and $1/4$ needs $m\ge5$.
+For $m=4$ the bound without the flag is $4(5/8)+5/12<3$.
+For $6\le m\le8$ it is $5m/8+(9-m)/4\le m-1$.
+A distinguished flag can add at most one, and the only
+nondistinguished flag in this range has $m=8$, where even
+adding $1/2$ is allowed.
+
+For $m=5$ at most four specials give a bound
+$4(5/8)+5/4<4$ before adding a possible distinguished flag.
+With five specials the bound $5(5/8)+4/4$ is sufficient at
+$d$ even with one quarter replaced by a unit. Elsewhere there
+is no flag, and a single special costing at most half reduces
+the bound to four.
+
+Finally suppose five specials of weight $5/8$ arrive outside
+$d$. Each is a second step on a two-step path. Each such step
+$x\to y$, and each regular last step arriving here, comes from
+a source $t$ at which $y$ is missing and $L(y,t)=i=L(z,t)$
+is the first middle. As before $s+x-2y$ illuminates $i$.
+These tags $i$ are distinct, since they differ from $x$ and
+are outside $H_x(s)$: $i$ sends to the second vertex of the path,
+not the terminal $y$. Also $i\ne z$ and $x\ne z$, since $x=z$
+would give $L(z,t)=y$. If $z\in H_x(s)$ each such source must
+have $y=z$ or $z\to y$, the latter impossible and the former
+allowing just one position. Hence $z$ is outside $H_x(s)$.
+There are at most $19-1-9-1=8$ available tags after excluding
+$x,H_x(s),z$. At most three regular last payments coexist with
+the five special ones. Their total is at most $5(5/8)+3/4<4$.
+
+To conclude, on full inputs $M=0$ and $P=1$. On partial inputs
+any receipt outside $d$ gives $M\le r-1$ by disjointness of
+the missing sets. With receipts only at $d$, if $M>r-1$
+then $m_d=r$ and $h_d\ge1$, so $P=1$ by \eqref{J-required}.
+Thus $M-P\le r-1$ throughout, proving \eqref{J-r} and part 3 of
+Theorem~\ref{J-main}. The singleton case is immediate.
+
+\section{Strictness for extreme points}\label{sec:strict}
+
+We prove the strictness in part~1 of Theorem~\ref{J-main}. Thus $T$ consists of extreme points of $K$ and has size $n\in\{3,5,7\}$.
+We build on the specific transfers of Section~\ref{sec:steps} and Appendices~\ref{sec:transfers} and~\ref{sec:seven}.
+In particular we will have to address
+the possibility that an inequality sharp at almost every input stays
+sharp near an extreme point where there are no directed cycles.
+
+\subsection{The transfer used for the weak bound}
+
+Short pairs are disjoint by
+Section~\ref{sec:steps}. Thus the case $n=3$ follows from the strict
+one-short-pair assertion in part~2 of Theorem~\ref{J-main}. Take $n=5$ or
+$7$. If any label has at most one compatible neighbor in $T$, remove
+that label and this neighbor, or any other label in the isolated case.
+The removed weight is at most the weighted degree of the second label,
+strictly below one by extremality (Section~\ref{sec:criterion}). Apply the weak bound to the remaining odd set.
+Henceforth assume each label has at least two compatible neighbors.
+
+We use the following facts and rules of Section~\ref{sec:steps} and Appendices~\ref{sec:transfers} and~\ref{sec:seven}.
+All predecessor sets and counts are relative to $T$. For $t$ uniform
+in $U$ and distinct labels put
+\[
+ i\to j\quad\text{or}\quad D(i)=j \iff t+j-i\in U,\qquad
+ L(i)=j\iff t-i\text{ lights }j.
+\]
+They are partial maps, $L$ extending $D$. Write $H_a,A_a$ for the
+respective predecessor sets, $B_a=A_a\setminus H_a$, $h_a=\#H_a$,
+$m_a=\#B_a$. There are $r$ missing labels (undefined $D$), including
+all the disjoint sets $B_a$. Write $d=L(z)$ for a fixed $z$ on no short
+pair, setting its counts to zero if undefined. Call $d$ distinguished.
+A label with a short partner has that partner as its mate. Reciprocal
+arrows require mates.
+
+A payment through $a$ on $a\to b$ goes to $s=t+b-a$. At $s$ the set
+$H_a$ is $H_b(t)$ with $a$ replaced by $b$. We have
+\begin{equation}\label{K-persist}
+ A_a(t)\subseteq A_a(s),\qquad A_a(t)\setminus\{b\}\subseteq B_a(s).
+\end{equation}
+At $s,a$ each position $b\in H_a(s)$ determines at most one source.
+At most one position is flagged, meaning $b\in A_a(t)$. If $b$
+has a mate it must be $a$ for a flag. A flag also requires eligibility
+of $b$ at $a$, meaning every affine function of range $[0,1]$ on $K$
+vanishing at $a$ takes value below $1/2$ at $b$. A label is eligible
+at at most one other label over all inputs. These are the conclusions
+and proof of Lemma~\ref{J-step}.
+
+Write $P$ for the total sent and $M_a$ for the receipts through $a$,
+with $M=\sum_a M_a$. The rules give
+\begin{equation}\label{K-local}
+ M-P\le r-1,\qquad \E(M-P)=0,\qquad
+ \E r=n-2\sum_{\{i,j\}\subseteq T}w_{ij}.
+\end{equation}
+All payments are on translations of measurable pieces, hence the
+middle equality. We will obtain strictness in the first inequality
+on a set of positive volume while preserving the weak bound elsewhere.
+
+\subsubsection*{Details of the rules needed below}
+
+We recall the names and effects of the steps in Appendices~\ref{sec:transfers} and~\ref{sec:seven}.
+A full input ($r=0$) sends one. A partial input must also send one if
+$d$ is defined, $m_d=r$ and $h_d\ge1$. At these required inputs use the
+ordinary unit via $d\to j$ first if $j\in A_d$ or $h_j\le |A_d|$.
+On failure use a high step if possible, a unit from indegree at least
+three to smaller indegree, or equal shares on a cycle of constant
+indegree at least three. Such a cycle can only have length two here.
+A required partial input on ordinary failure always has a high step.
+
+On remaining full inputs all indegrees are at most two. Follow the
+walk from $d$ to the first step entering indegree one or a reciprocal
+pair. Use a unit on that step, called additional if through $d$ and
+separate otherwise. When entering $y\leftrightarrow p$ by $a\to y$
+at $t$ with $t+2(y-p)\in U$, send half instead, with the other half
+on $y\to p$. This starts a chain.
+
+At other partial inputs one may send a half by either of two
+configurations through a label $y\ne d$. The common conditions are
+that all missing labels outside $B_y$ are in $B_d$, $h_d\ge m_d$,
+and $z$ is eligible at $d$ if $z\to d$ and $m_d=1$.
+\begin{enumerate}
+\item At a positive integer displacement $-l(y-p)$ from a full
+split as above, require $p\to y$ and $B_y=\{a\}$. The supporting
+inequality \eqref{J-support} gives $L(y)\ne a$.
+\item Require $h_y=m_y=2$.
+\end{enumerate}
+Use a configuration permitting payment if possible. If $h_y\ge2$
+and $y$ is defined, pay via $y$. Next prefer the distinguished half
+via $d$ if $m_d>0$ and $d$ is defined under $D$. In the remaining
+first configuration $h_y=1$ and $y\to q$. Prefer a nonreciprocal
+descent from indegree at least two to one, then a step via $q$ if
+$h_q\ge3$ and $q$ is defined. Otherwise use $y\to q$, subject to
+the diversion of Appendix~\ref{sec:seven} via $q\to a$ when
+$H_q=\{y,w\}$ with $q,w$ mates, $h_q=2$ and $z$ eligible at $p$.
+A half via $y\to p$ continues a chain. A final-rule half on
+$y\to q$ with $q\ne p$ is called a turn.
+
+\subsubsection*{Receipt bounds}
+
+Each paid middle has a shift predecessor at its source, and each
+receipt requires $m=m_a\ge1$ at its middle $a$, where we put $h=h_a$.
+We have $M_a\le h$ and $h+m\le6$. The following are the bounds of
+Appendix~\ref{sec:seven}.
+\begin{enumerate}
+\item $M_d\le m_d$. If $m_d=M_d=1$ and $z\to d$, then $z$ is
+eligible at $d$.
+\item Outside $d$, every positive $M_a$ is at most $m-1$, except
+for two possibilities with $M_a=m-1/2$. These are a chain half
+with $m=1$, or a mixed receipt with $h=m=2$, comprising a unit
+separate step and a turn or diversion. In the latter case the
+two members of $H_a$ are mates of each other.
+\end{enumerate}
+The second count works also at $d$ in the absence of ordinary,
+additional and distinguished half receipts. At $m=2$ any high or
+chain receipt uses the mate as a flagged incoming label. A turn or
+diversion instead puts the mate in $B_a$. At $h\ge3,m=2$ at most
+one turn or diversion arrives in total. Its incoming label $b$
+was missing at the source and pointed under $L$ to the nonmate in
+$B_a$. Indeed $s+a-2b$ lights that nonmate, and averaging two
+such lights would also light the two incoming labels. These facts
+give $M_a\le1/2$ outside $d$ at $h=3,m=2$, since a high unit
+dropping to three would leave at least three missing predecessors.
+At $h=4,m=2$ only a flag can arrive even at $d$, since the turn,
+diversion and unflagged distinguished half all have $h\le3$.
+
+For use after modifications, recall how the bounds imply \eqref{K-local}.
+Inputs with receipts only at $d$ and $M>r-1$ are required to send
+one. Otherwise $M>r-1$ with a receipt outside $d$ forces exactly
+one exceptional middle outside $d$, all other missing labels
+in $B_d$ and $M_d=m_d$. This follows by disjointness and
+half-integrality. The common conditions hold. The chain gives
+configuration 1 and the mixed case permits payment by configuration 2,
+as proved in Appendix~\ref{sec:seven}. One half suffices. Thus it will
+suffice to preserve the receipt bounds and the availability of the
+payments for the original exceptional types.
+
+\subsection{The local graph}\label{sec:localgraph}
+
+First make a single change everywhere. Omit configuration 1
+when $h_y=1$ and $z\to p$. This does not obstruct a required
+half. In fact a chain arrival through $y$ with $B_y=\{a\}$ cannot
+occur with $z\to p$. Its source is the current input shifted
+by $y-p$. At this source $z$ is missing toward $p$ by
+\eqref{K-persist}. Thus it would be a continuation, with
+$p\to y$, $B_y=\{a\}$ and $H_y=\{p\}$ there, since any
+other predecessor would also have become missing toward $y$
+at the receipt. But $p$ is distinguished and defined there with
+a missing predecessor, so the distinguished half takes priority.
+
+After the omission a chain arrival with $m_y=1$ also precludes
+$z\to y$. Otherwise $z\to p$ at its source by the predecessor
+identity. At a full source the ordinary step from $p$ has priority
+since $p\leftrightarrow y$. At a partial source $H_y=\{p\}$ as
+above and the omission applies. We call the rules with just
+this omission the base rules.
+
+Consider all possible arrows near $z$, putting an edge $a\to b$
+on distinct labels if $z+b-a\in K$. These contain the actual
+arrows for all sufficiently close inputs. The graph is acyclic,
+since on a directed cycle the points $z+b-a$ would average to
+the extreme $z$. There is no arrow into $z$ since $2z-a$
+is outside $K$ for $a\ne z$. Choose a sink $x$ of this graph.
+If $z$ has incompatible labels, choose $x$ among them. Indeed
+for such a label $a$ take an affine function with range $[0,1]$
+on $K$ equal to one at $z$ and zero at $a$. It vanishes at each
+successor of $a$, so this set is closed under successors.
+
+Choose a compatible neighbor $i$ of $z$, different from $x$,
+at which $z$ is ineligible. There are at least two neighbors,
+and only one possible place of eligibility. If $x$ itself is a
+neighbor, all $n-1\ge4$ are neighbors. On an open set arbitrarily
+near $z$ we have $z\to i$, by a small step along a common light.
+Work there. We have $d=i$, $h_z=0$, $x$ missing and no cycles.
+
+No receipt uses position $z$ at $i$. Its source $t+i-z$ would
+be close to the extreme $i$ with an incoming arrow there, impossible
+by the same argument as for $z$. Every ordinary, additional or
+distinguished half receipt would have to be at $i$ and use that
+position by \eqref{K-persist}. Thus the bounds for nondistinguished
+middles apply everywhere here. Neither exception can occur at $i$,
+since $z\to i$ and $z$ has no mate.
+
+If $r\ge2$ holds on a set of positive volume, use the changes
+in Appendix~\ref{K-many}. Otherwise use only the base rules with
+the local changes of Appendix~\ref{K-one}. The two sets of changes
+are independent.
+
+\subsection{At least two missing labels}\label{K-many}
+
+Permit the following extra payments at partial inputs everywhere.
+Use an available unit instead of a payment of less than one.
+Use an extra half only if otherwise nothing is sent. Fix orders
+throughout and test full-input choices only when checking a competitor.
+\begin{enumerate}
+\item Pay half via any defined $a$ with $h_a\ge1$ and
+$|A_a|\ge3$, or one if $|A_a|\ge4$.
+\item Pay half on a strict descent from indegree at least three.
+\item Suppose $H_y=\{p\}$ with $p,y$ mates, $B_y=\{b\}$, and
+$y\to q$ with $q\ne p,b$. Pay half via $y$ in any of these cases:
+\begin{itemize}
+\item $h_q=1$,
+\item $h_q=2$ and there is no competing unit separate step
+through $y$ from a full input at the image,
+\item $h_q\ge3$ and $q$ is missing with $L(q)=b$.
+\end{itemize}
+\end{enumerate}
+
+Here is the receipt check. Every new step has $m\ge2$ at the
+image. At $m\ge3$ only $h=m=3$ needs checking, by $h+m\le6$.
+Outside the distinguished case a unit at these counts needs
+the unique flag, including under option 1. Thus three positions
+cost at most two. Option 2 obeys the estimates for high steps. At $m=2$,
+option 1 must be a flagged half. It cannot coexist with a high
+or chain arrival which would also require a flag. A separate
+arrival at $h=2$ would use positions paired with each other,
+excluding a flag at the middle. Option 3 puts the mate in the
+missing set, and at $h=2$ the test excludes a new mixed loss.
+At $h\ge3,m=2$ it shares exactly the same nonmate in the
+averaging argument for turns and diversions. Thus outside the
+distinguished case at most one such half and one flag can occur
+when $h\ge3$. At the distinguished middle with $h>m=2$,
+$h=3$ allows one unit flag and two halves. At $h=4$ only the
+new option 3 can arrive unflagged and at most once. This verifies
+the same bounds also under the extra options, with the same
+exceptions. The extra choices never reduce $P$.
+
+At the inputs near $z$ with $z\to i$, suppose $r\ge2$ and equality
+in \eqref{K-local} holds pointwise. Each receiving middle saves at
+least half against its missing count. All missing labels must lie
+in the missing sets of receiving middles, and there are one or
+two such middles. If only one, it has $m=r$ so is defined, and
+option 1 gives at least half, or one in the mixed exception. This
+gives strictness.
+
+With two receiving middles both are exceptions and $P=0$.
+Any defined one is a chain with $h=m=1$ by option 1. Both
+cannot be missing. Indeed two mixed exceptions need four missing
+and four defined labels, and otherwise mutual membership in the
+other's missing set contradicts $L(y)\ne b$ at a chain with
+$B_y=\{b\}$. A missing mixed middle and a defined chain $y$
+would require three missing labels, two mates entering the
+mixed middle, $y$, its mate $p$ entering $y$, and $z$. These
+eight are distinct since if $y$ entered the mixed middle so
+would $p$.
+
+Thus both are chains. Call the middles $y,a$ and their mates
+$p,b$ respectively, with $y$ defined. Their pairs are distinct
+by acyclicity. Neither pair can receive the arrow from $z$
+by Appendix~\ref{sec:localgraph}. Neither middle can send to its own mate or to its
+own missing predecessor. With five labels both middles would
+have to be missing, already excluded. Take seven.
+\begin{itemize}
+\item If $a$ is defined too, the remaining two labels are missing,
+say $B_y=\{c\}$ and $B_a=\{g\}$. Then $z$ sends to $c$ or $g$,
+$y$ to $b$ or $g$, and $a$ to $p$ or $c$. Thus at least one
+of $y,a$ sends to indegree one, giving option 3.
+\item If $a$ is missing, $B_y=\{a\}$. Write $B_a=\{c\}$ and
+let $g$ be the last label. Then $y\to q$ with $q\in\{b,c,g\}$.
+At $h_q\ge3$, a missing $q$ equals $c$ with $L(q)=a$,
+giving option 3. A defined $q$ is the unique maximum by
+$r=2$ and $h_y,h_a\ge1$, giving option 2. Indegree one gives
+option 3. At indegree two a competing unit separate step would
+require a mate $w$ of $q$ with $H_q=\{y,w\}$ and
+$H_w\subseteq\{q\}$, since shifting on $w\to q$ reaches that
+full input. This excludes $q=b$ with mate $a$ missing, and
+$q=g$ whose only possible mate $c$ is missing. Thus $q=c$
+and $w=g$. But then $z$ cannot send to $c,g$ by the two
+incoming sets or to $y,p,a,b$ by the chain condition. This
+leaves option 3 available.
+\end{itemize}
+In all cases equality is impossible, giving strictness by integration.
+
+\subsection{One missing label}\label{K-one}
+
+Revert to the base rules. Work on a positive-volume patch
+of inputs $t$ near $z$ with $z\to i$ and sole missing label $x$.
+The only possible receipt is a chain half. All directed paths
+terminate at $x$. We may fix finitely many discrete data on a
+measurable subset of positive volume, and shrink it to diameter
+less than the minimum distance between labels, still of positive
+volume. Every changed image then lies outside the patch.
+At any image and middle at most one position can have a modified
+source on the patch, since preimages differ by the difference of
+the incoming labels. Each newly used position was previously
+unused by any other source.
+
+We will increase $P$ on the patch, keeping $M$ unchanged there.
+All changes elsewhere will preserve the receipt bounds with
+no new exceptional losses. A new payment sent through $i$
+is distinguished at the image and puts $z$ in $B_i$ by
+\eqref{K-persist}. Thus it cannot affect the eligibility requirement
+when $z$ is an actual shift predecessor.
+
+\subsubsection*{A chain half arrives}
+
+Write $p\to y\to q$ with $p,y$ mates and $B_y=\{x\}$.
+Then $q\ne p,x$ by acyclicity and the supporting inequality,
+and $q\ne z$ since $h_z=0$. Also $i\ne p,y$ by Appendix~\ref{sec:localgraph}.
+Send one unit in total as follows.
+\begin{itemize}
+\item Any step from indegree at least two into indegree one
+works, since the image has $h=1,m\ge2$ by acyclicity.
+If $h_q=1$ use $y\to q$ with the same bounds by retention
+of $p,x$.
+\item If $h_q\ge3$ then $q$ is defined and the unique maximum
+since there are at most six arrows and $h_y\ge1$. Use a high
+unit from $q$. If $h_q=2$ and $h_y\ge2$ use a unit via $y$,
+since $h=2,m\ge3$ at the image by retention also of $x$.
+\end{itemize}
+In the remaining case $h_y=1$, $h_q=2$, and $q\to x$
+with $h_x\ge2$. Indeed a distinct intermediate vertex on
+the path from $q$ to $x$ would have indegree at least two
+as no descent to one is available. With $y,q$ this leaves
+at most one arrow entering $x$, again giving such a descent.
+For $n=5$ even $h_y+h_q+h_x\ge5$ exceeds the four arrows.
+
+If $i=q$, then $H_q=\{y,z\}$ and $h_x\le3$. At $h_x=2$
+send a unit via $i$, giving a distinguished receipt with
+$h=2,m\ge2$. At $h_x=3$ send half via $i$, since one
+possible unit flag and two halves fit at $h=3,m=2$ and
+$h\le m$ suffices otherwise. Keep the original half via
+$y\to q$. Indeed configuration 1 applies, no preferred
+descent exists, and diversion is impossible since $z$ is
+unpaired.
+
+If $i\ne q$, counting at $i,y,q,x$ uses all six arrows.
+Hence $h_i=1$, $h_x=2$, and $i\to j$ with $j=q$ or $x$.
+Keep the original half from configuration 1 through $y$ or
+the diversion through $q$, and add half on $i\to j$.
+Here $h=2,m\ge1$ at the distinguished image. The only
+other position comes from the other predecessor $k$ of $j$,
+namely $y$ or $q$ respectively. It has a predecessor $p$
+or $y$, respectively, so $t+j-k$ has a missing label toward
+$k$ by \eqref{K-persist}. This excludes a full source or an
+ordinary unit through $i$. At $m=1$ no other possible
+competitor costs more than half, as needed.
+
+\subsubsection*{No chain half arrives}
+
+Here $M=0$. If $P>0$ on a set of positive volume we are done.
+Thus take a patch with $P=0$ and add half on one fixed step.
+Each of the following suffices.
+\begin{enumerate}
+\item A step from indegree at least three gives $m\ge3$.
+Only $h=m=3$ needs checking outside the distinguished case,
+where at most one existing position costs a unit.
+\item A step from indegree two into indegree one or three
+gives $m\ge2$. At $h=3,m=2$ a nondistinguished middle
+previously received at most half. A distinguished middle
+allows a unit and two halves.
+\item Write $i\to j$. This step works if $h_j=1$ or
+$h_i\ge2$. In the second case $m\ge2$, $h\le4$. At
+$h=4,m=2$ only a flag could previously arrive, and
+$h=3,m=2$ was checked above.
+\item Use $a\to b$ with $a=i$ or $h_a\ge2$ if $h_b=2$
+and the other predecessor $c$ of $b$ has a predecessor.
+Indeed at $t'=t+b-c$ there is a missing label toward $c$
+by acyclicity and \eqref{K-persist}. The competitor via
+$a\to c$ cannot be a full-input payment or an ordinary
+unit. At the distinguished middle with $m=1$ this suffices.
+Outside the distinguished case we have $m\ge2$, and only
+$m=2$ is sensitive. A high unit then needs $c\to a$
+at $t'$ by the mate flag. It would have to be a required
+payment with $c$ distinguished, since $t'$ is partial
+and has a missing predecessor of $c$. But $c\to a$ would
+then be ordinary by the reverse arrow and take priority.
+Thus at most half competes.
+\end{enumerate}
+
+If none applies we have $h_i=1$ and $h_j\ge2$. Suppose
+$j\ne x$. Then $h_j=2$ and all later vertices through $x$
+have indegree at least two. At five labels this already
+exceeds the four arrows. At seven, $j\to x$ and $h_x=2$
+by the budget and option 2. Of the six arrows, five enter
+$i,j,x$. The remaining arrow must enter the other predecessor
+of $j$ or $x$, since all vertices reach $x$, $H_i=\{z\}$
+and $h_z=0$. This gives option 4. Thus $j=x$. If $h_x=2$
+its other predecessor has a predecessor by the same reasoning
+since $n\ge5$. Again option 4 applies.
+
+\subsubsection*{Removing a competing ordinary unit}
+
+Only $i\to x$ with $h_x\ge3$ remains. Add half via $i$
+to $s=t+x-i$. At $m\ge2$ the earlier distinguished bounds
+suffice. At $m=1$ only a flag could previously arrive,
+since $h\ge3$. Thus only a flagged ordinary unit can obstruct
+the extra half. On a positive-volume portion with such an
+obstruction fix its incoming position $p$ and put
+\[
+ u=s+i-p=t+x-p .
+\]
+Here $p\ne x$ since the source differs from $t$, and
+$p\ne z$ since $z\to i$ at $t$ implies $z\notin H_x(t)$.
+At $u$ we have $i\to p$, $L(p)=L(z)=i$, $h_p=h_x(t)\ge3$
+and $A_i=\{z,p\}$ since $B_i(s)=\{z\}$.
+
+If $p$ is defined at $u$, replace the ordinary unit by
+a high unit via $p\to i$. This drops to indegree at most two.
+At $m=2$ it uses the incoming mate as flag. It therefore
+cannot meet a second flag, a turn, a diversion or a unit separate
+step at $h=2$. At $m\ge3$ we have $h\le2$. These are the
+usual bounds for high steps.
+
+If $p$ is missing at $u$, all missing labels must be in
+$B_i(u)$ and $h_i(u)\ge1$ by the ordinary rule. Thus
+$H_i(u)=\{z\}$ and $B_i(u)=\{p\}$. No receipt is possible.
+The only position is $z$ at $i$, ineligible for a flag.
+An additional step would need $h=2$ and an ordinary or
+distinguished half receipt there would need $z$ flagged by
+\eqref{K-persist}. Other unflagged possibilities require $m\ge2$.
+Delete the ordinary unit at $u$, since $M=0=r-1$ there.
+
+To separate these changes take the small patch to have diameter
+below the minimum separation of the four displacements
+\[
+ 0,\qquad x-p,\qquad x-i,\qquad x+i-2p .
+\]
+These are distinct by distinctness of the labels and extremality
+of $p$. Only the first three are needed in the deletion case.
+Thus neither modified input receives a modified payment, and
+the two output sets do not intersect. If there is no obstruction
+we simply use the extra half. All cases involve only finitely many
+choices, so one of them applies on a measurable set of positive
+volume. The pointwise bound holds throughout and is strict on
+that set. Integration in \eqref{K-local} completes the proof of
+Theorem~\ref{J-main}.
+
+\section{The transfers on finite sets}\label{sec:finitecheck}
+
+We prove \eqref{L-finiteodd} for odd $n\le7$, with the notation of Section~\ref{sec:measures}.
+We use the one-step payment construction and pointwise count
+of Appendices~\ref{sec:transfers} and~\ref{sec:seven}, with the following precise specialization.
+For the middle $a$ use the predecessor sets $H_a,A_a$ under the new
+$D$ and the unchanged $L$ respectively, and $B_a=A_a\setminus H_a$.
+Choose $z$ on no short pair, using shortness in $K$. Use $L(z)$ as
+the distinguished label. Use all the full and partial choices there,
+testing the shifted inputs in $F$, including the test for splitting.
+We verify the hypotheses of the pointwise argument.
+
+\begin{enumerate}
+\item A step on $a\to b$ goes to $s=t+b-a$ in $F$.
+The identity $s+a=t+b$ shows that $H_a(s)$ is $H_b(t)$
+with $a$ replaced by $b$. The only possible preimage at
+position $b$ is $s+a-b$, which belongs to $F$ precisely for
+$b\in H_a(s)$. By the convex combination in the proof of
+Lemma~\ref{J-step}, $A_a(t)\subseteq A_a(s)$, and each of its
+members $k\ne b$ enters $B_a(s)$ since $t+b-k$ cannot
+even lie in $U$. These are the predecessor relations of
+Lemma~\ref{J-step}.
+\item The uniqueness of the flag (a position $b$ with
+$L(b,t)=a$) and the other distinctness tests there use the
+average of two lights $s+a-2b,s+a-2c$. Its action on $b,c$
+gives the two preimages in $F\subseteq U$. The supporting
+function definition and uniqueness of eligibility concern $K$
+alone. Reciprocal pairs and the exclusion of directed triangles
+were checked in Section~\ref{sec:measures}. The exclusion of a two-step path on
+distinct labels with short endpoints in Section~\ref{sec:steps}
+uses the two shift hits only as points of $U$.
+\item At a full stop $a\to b\leftrightarrow c$ set $e=b-c$.
+The split test is $t+2e\in F$. Then $t-e$ and $t+e$ are in
+$F$ by the arrows. Two competing stops require both tests
+since the second input $t+e$ has the opposite reciprocal pair
+and its test is $t-e\in F$. In the chain condition use the
+actual split and $u=t-le$ in $F$. The supporting inequality
+\eqref{J-support} uses only $u,t+2e,t+b-a$ as interior
+points, not membership of intermediate points in $F$.
+Every continuation itself uses an actual $D$-arrow.
+\item In the mixed case of a unit separate step with a turn
+or diversion, the diversion branch of the hypothetical obstruction
+is excluded by uniqueness of eligibility as in Appendix~\ref{sec:seven}.
+In the turn branch, with the notation there, the competing full
+input $u'=u+q-w$ belongs to $F$ by the predecessor identity. The supporting contradiction uses $u'+y-x\in F$
+only as an interior point. In the alternative $q\to w$ at $u$,
+the test for the full competitor to split is exactly
+$u'+2(w-q)=u+w-q\in F$, which this arrow ensures.
+The other branches use the predecessor, eligibility and arrow
+tests just checked, and the budget of at most seven labels.
+\end{enumerate}
+
+Thus the receipt bounds and summation of Appendix~\ref{sec:seven}
+apply. Specifically, at the distinguished middle receipts are
+at most the size of its missing predecessor set. At each other
+receiving middle the saving against this size is at least one
+except for the chain and mixed cases, which save one half.
+These sets are disjoint. A single exceptional middle with all
+other missing labels accounted for and no distinguished saving
+permits the half payment there. If only the distinguished middle
+receives more than $r-1$ in total, the required rule sends one.
+Full inputs receive nothing and send one. This gives
+$M-P\le r-1$ with the notation of the one-step construction.
+Summing over $F$ proves \eqref{L-finiteodd}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{E} J. Edmonds, \emph{Maximum matching and a polyhedron
+with 0,1-vertices}, J. Res. Nat. Bur. Standards Sect. B
+\textbf{69B} (1965), 125--130.
+\bibitem{B} D. Goel, \emph{A volume form of Hadwiger's (1957) illumination bound holds for every finite set in a
+product of ellipsoids}, 2026, \href{https://doi.org/10.5281/zenodo.25710556}{doi:10.5281/zenodo.25710556}.
+\bibitem{M} D. Goel, \emph{Hadwiger's (1957) illumination conjecture holds for polytopes where no direction
+illuminates three vertices}, 2026, \href{https://doi.org/10.5281/zenodo.25705722}{doi:10.5281/zenodo.25705722}.
+\bibitem{Ha} H. Hadwiger, \emph{Ungel\"oste Probleme, Nr. 20}, Elem. Math. \textbf{12} (1957), 121.
+\bibitem{Kn} M. Kneser, \emph{Summenmengen in lokalkompakten abelschen Gruppen}, Math. Z. \textbf{66} (1956), 88--110.
+\bibitem{Mac} A. M. Macbeath, \emph{On measure of sum sets. II. The sum-theorem for the torus},
+Proc. Cambridge Philos. Soc. \textbf{49} (1953), 40--43.
+\bibitem{S} A. Schejter, \emph{Illumination of finite boundary sets
+and convex bodies with prescribed cube corners}, Hexagon preprint \href{https://hexagonmath.org/pdf/2612.01032v1}{2612.01032v1}
+(2026).
+\bibitem{Tao} T. Tao, \emph{An inverse theorem for an inequality
+of Kneser}, arXiv:1711.04337v4.
+\end{thebibliography}
+
+\end{document}
